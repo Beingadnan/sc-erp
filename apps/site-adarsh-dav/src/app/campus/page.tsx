@@ -1,74 +1,119 @@
 import type { Metadata } from 'next';
-import { PageHead } from '@/components/page-head';
-import { Pic } from '@/components/pic';
-import { DISCLOSURE, FACILITIES, PHOTOS, SCHOOL } from '@/content';
+import Link from 'next/link';
+import { CampusTour, type Place } from '@/components/campus-tour';
+import { PHOTOS, SCHOOL } from '@/content';
 
 export const metadata: Metadata = {
   title: 'Campus and facilities',
-  description: `The campus of ${SCHOOL.name} on Block Road, Chedra: library, computer and science laboratories, playground and classrooms.`,
+  description: `Walk through the campus of ${SCHOOL.name} on Block Road, Chedra: the assembly ground, the school building, the library and the computer and science laboratories.`,
   alternates: { canonical: '/campus' },
 };
 
-// Campus facts from the CBSE disclosure, by label.
-const FACT_LABELS = [
-  'Campus area',
-  'Classrooms',
-  'Laboratories (incl. computer)',
-  'Internet',
-  'Toilets',
+// Figures are the school's own, from its CBSE mandatory disclosure.
+const PLACES: Place[] = [
+  {
+    id: 'ground',
+    name: 'Assembly ground',
+    figure: { value: '12,342', unit: ' m²', label: 'campus area' },
+    text: 'Every school day starts here with the morning assembly. The ground has play equipment for games.',
+    photo: PHOTOS.assembly,
+  },
+  {
+    id: 'building',
+    name: 'School building',
+    figure: { value: '25', label: 'classrooms' },
+    text: 'The two-storey school building, home to every class from LKG to Class X.',
+    photo: PHOTOS.building,
+  },
+  {
+    id: 'library',
+    name: 'Library',
+    text: 'Shelves of books and long tables for quiet reading.',
+    photo: PHOTOS.library,
+  },
+  {
+    id: 'computers',
+    name: 'Computer lab',
+    figure: { value: '3', label: 'laboratories, with computers' },
+    text: 'Computers with internet for hands-on lessons.',
+    photo: PHOTOS.computerLab,
+  },
+  {
+    id: 'science',
+    name: 'Science lab',
+    text: 'Models, specimens and benches for practical work.',
+    photo: PHOTOS.scienceLab,
+  },
+  {
+    id: 'gate',
+    name: 'School gate',
+    text: 'The entrance on Block Road, Chedra, Bishnugarh.',
+    photo: PHOTOS.gate,
+  },
+];
+
+const NUMBERS = [
+  { value: '12,342', unit: 'm²', label: 'Campus area' },
+  { value: '25', label: 'Classrooms' },
+  { value: '3', label: 'Laboratories, including computers' },
+  { value: '9 + 12', label: 'Toilets for girls and for boys' },
 ];
 
 export default function Campus() {
-  const facts = DISCLOSURE.facts.filter(([k]) => FACT_LABELS.includes(k));
   return (
     <>
-      <PageHead title="A big, secure campus on Block Road." photo={PHOTOS.assembly2}>
-        Classrooms, laboratories, a library and a large playground in Chedra, Bishnugarh.
-      </PageHead>
+      <CampusTour
+        places={PLACES}
+        facts={[
+          ['Classrooms', '25'],
+          ['Laboratories', '3'],
+          ['Internet', 'Yes'],
+        ]}
+      />
 
-      <section className="band container" aria-labelledby="fa-h">
-        <h2 id="fa-h" className="sec-h">
-          Where children learn
-        </h2>
-        <ul className="feature-list">
-          {FACILITIES.map((f) => (
-            <li key={f.name}>
-              <Pic photo={f.photo} sizes="(max-width: 48rem) 92vw, 50vw" />
-              <div>
-                <h3>{f.name}</h3>
-                <p>{f.text}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="band band-soft" aria-labelledby="cf-h">
-        <div className="container two-col">
-          <div>
-            <h2 id="cf-h" className="sec-h">
-              The campus in numbers
-            </h2>
-            <p className="sec-note">From the school’s CBSE mandatory disclosure.</p>
-          </div>
-          <dl className="kv">
-            {facts.map(([k, v]) => (
-              <div key={k}>
-                <dt>{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))}
-          </dl>
+      <section className="band container" aria-labelledby="num-h">
+        <div className="sec-top">
+          <h2 id="num-h" className="sec-h">
+            The campus in numbers.
+          </h2>
+          <p className="sec-note">From the school’s CBSE mandatory disclosure.</p>
         </div>
+        <dl className="big-numbers">
+          {NUMBERS.map((n) => (
+            <div key={n.label}>
+              <dt>{n.label}</dt>
+              <dd className="num">
+                {n.value}
+                {n.unit && <small> {n.unit}</small>}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
-      <section className="band container" aria-labelledby="gl-h">
-        <h2 id="gl-h" className="sec-h">
-          The school gate and building
-        </h2>
-        <div className="pair">
-          <Pic photo={PHOTOS.gate} sizes="(max-width: 48rem) 92vw, 50vw" />
-          <Pic photo={PHOTOS.building} sizes="(max-width: 48rem) 92vw, 50vw" />
+      <section className="band band-navy" aria-labelledby="see-h">
+        <div className="container see">
+          <div>
+            <h2 id="see-h" className="sec-h">
+              See it for yourself.
+            </h2>
+            <p className="see-p">
+              {SCHOOL.address}. The office is open {SCHOOL.hours.replace('Monday', 'from Monday')}.
+            </p>
+          </div>
+          <div className="see-actions">
+            <a
+              className="btn btn-accent btn-lg"
+              href={SCHOOL.mapUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Get directions
+            </a>
+            <Link className="btn btn-on-dark btn-lg" href="/admissions#enquire">
+              Admission enquiry
+            </Link>
+          </div>
         </div>
       </section>
     </>

@@ -61,6 +61,12 @@
   --color-focus: oklch(46% 0.17 255);
   --color-focus-on-dark: oklch(86% 0.15 85);
   --color-shade: oklch(18% 0.03 252 / 0.72);
+  --color-shade-soft: oklch(18% 0.03 252 / 0.4);
+  --color-glass: oklch(26% 0.05 245 / 0.55);
+  --color-glass-edge: oklch(97% 0.01 85 / 0.22);
+  --color-glass-hover: oklch(97% 0.01 85 / 0.12);
+  --color-glass-ink-2: oklch(92% 0.015 85);
+  --color-white-ink: oklch(98.5% 0.006 85);
   --color-card: oklch(99.7% 0.006 85);
   --font-display: var(--f-display), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--f-body), ui-sans-serif, system-ui, sans-serif;

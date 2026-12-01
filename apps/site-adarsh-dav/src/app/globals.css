@@ -819,37 +819,6 @@ h3 {
   margin: var(--space-2xs) 0 0;
   color: var(--color-ink-2);
 }
-.feature-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2xl);
-  margin: var(--space-xl) 0 0;
-  padding: 0;
-  list-style: none;
-}
-.feature-list li {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: var(--space-2xl);
-  align-items: center;
-}
-.feature-list li:nth-child(even) img {
-  order: 2;
-}
-.feature-list img {
-  width: 100%;
-  aspect-ratio: 3 / 2;
-  object-fit: cover;
-  border-radius: var(--radius-photo);
-}
-.feature-list h3 {
-  font-size: var(--text-2xl);
-}
-.feature-list p {
-  margin-top: var(--space-sm);
-  font-size: var(--text-lg);
-  color: var(--color-ink-2);
-}
 .kv {
   margin: var(--space-lg) 0 0;
 }
@@ -859,18 +828,6 @@ h3 {
 }
 .kv-big .mail {
   font-size: var(--text-md);
-}
-.pair {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--gap-columns);
-  margin-top: var(--space-xl);
-}
-.pair img {
-  width: 100%;
-  aspect-ratio: 3 / 2;
-  object-fit: cover;
-  border-radius: var(--radius-photo);
 }
 .docs {
   margin: var(--space-lg) 0 0;
@@ -899,6 +856,272 @@ h3 {
   background: var(--color-paper-2);
   color: var(--color-muted);
   font-size: var(--text-sm);
+}
+
+/* ------------------------------------------------------------------ campus tour (after "Villa Tour") */
+.tour {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: max(640px, calc(100svh - var(--header-h)));
+  color: var(--color-white-ink);
+}
+.tour-stage {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--color-ink);
+}
+.tour-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition:
+    opacity var(--dur-long) var(--ease-out),
+    transform 1.2s var(--ease-out);
+}
+.tour-img:first-child {
+  z-index: 1;
+}
+.js .tour-img:first-child {
+  z-index: auto;
+}
+/* Only once the tour is running: without a script the first photo simply stays on top. */
+.js .tour-img[data-off] {
+  opacity: 0;
+  transform: scale(1.04);
+}
+.tour-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, var(--color-shade) 0%, transparent 55%),
+    linear-gradient(to right, var(--color-shade-soft) 0%, transparent 45%);
+}
+.tour-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+  gap: var(--space-xl);
+  align-items: end;
+  padding-block: var(--space-2xl);
+}
+.tour-where {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  margin-bottom: var(--space-xs);
+}
+.tour-h {
+  font-size: clamp(3.5rem, 8vw, 7.5rem);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+}
+.tour-card {
+  color: var(--color-white-ink);
+  padding: var(--space-lg);
+  border-radius: var(--radius-photo);
+  background: var(--color-glass);
+  border: var(--rule-hair) solid var(--color-glass-edge);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+}
+.tour-card :focus-visible {
+  outline-color: var(--color-focus-on-dark);
+}
+.tour-card-k {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.tour-now {
+  min-height: 12.5rem;
+  margin-top: var(--space-md);
+}
+.tour-fig {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-xs);
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(3.25rem, 5vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.tour-fig small {
+  font-size: 0.4em;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.tour-fig span {
+  flex-basis: 100%;
+  margin-top: var(--space-xs);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--color-glass-ink-2);
+}
+.tour-fig-word {
+  font-size: clamp(2.25rem, 3.4vw, 3rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.tour-text {
+  margin-top: var(--space-sm);
+  color: var(--color-glass-ink-2);
+}
+.tour-places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin: var(--space-lg) 0 0;
+  padding: var(--space-lg) 0 0;
+  list-style: none;
+  border-top: var(--rule-hair) solid var(--color-glass-edge);
+}
+.tour-places button {
+  min-height: 40px;
+  padding: 0 var(--space-md);
+  border: var(--rule-hair) solid var(--color-glass-edge);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out);
+}
+.tour-places button:hover {
+  background: var(--color-glass-hover);
+}
+.tour-places button[aria-pressed='true'] {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-weight: 600;
+}
+.tour-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin: var(--space-lg) 0 0;
+  padding-top: var(--space-md);
+  border-top: var(--rule-hair) solid var(--color-glass-edge);
+}
+.tour-facts dt {
+  font-size: var(--text-sm);
+  color: var(--color-glass-ink-2);
+}
+.tour-facts dd {
+  margin: var(--space-3xs) 0 0;
+  font-weight: 600;
+  font-size: var(--text-lg);
+}
+.tour-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-top: var(--space-lg);
+}
+.tour-arrow {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: var(--rule-hair) solid var(--color-glass-edge);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+.tour-arrow:hover {
+  background: var(--color-glass-hover);
+}
+.tour-arrow:active {
+  transform: scale(0.96);
+}
+.tour-arrow svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tour-count {
+  min-width: 3.5rem;
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--color-glass-ink-2);
+}
+.btn-glass {
+  margin-left: auto;
+  background: var(--color-white-ink);
+  color: var(--color-ink);
+}
+.btn-glass:hover {
+  background: var(--color-accent);
+}
+.big-numbers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap-columns);
+  margin: 0;
+}
+.big-numbers div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+  padding-top: var(--space-lg);
+  border-top: 3px solid var(--color-ink);
+}
+.big-numbers dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.75rem, 5vw, 4.5rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+.big-numbers dd small {
+  font-size: 0.4em;
+  letter-spacing: 0;
+}
+.big-numbers dt {
+  color: var(--color-ink-2);
+}
+.see {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-xl);
+  align-items: end;
+}
+.see-p {
+  margin-top: var(--space-md);
+  font-size: var(--text-lead);
+  color: var(--color-on-navy-2);
+  max-width: 48ch;
+}
+.see-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.btn-on-dark {
+  border-color: var(--color-on-navy);
+  color: var(--color-on-navy);
+}
+.btn-on-dark:hover {
+  background: color-mix(in oklab, var(--color-on-navy) 12%, transparent);
 }
 
 /* ------------------------------------------------------------------ admissions page and form */
@@ -1178,6 +1401,47 @@ h3 {
 }
 
 @media (max-width: 62rem) {
+  .tour-grid,
+  .see {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Tablets and phones: the photo on top, the card below it on navy. */
+  .tour {
+    display: block;
+    min-height: 0;
+    background: var(--color-navy);
+  }
+  .tour-stage {
+    position: relative;
+    inset: auto;
+    z-index: 0;
+    height: 56svh;
+    min-height: 340px;
+  }
+  .tour-grid {
+    padding-top: 0;
+    margin-top: calc(var(--space-4xl) * -1);
+    position: relative;
+    gap: var(--space-lg);
+    padding-bottom: var(--space-xl);
+  }
+  .tour-card {
+    color: var(--color-white-ink);
+    background: var(--color-navy-2);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .tour-now {
+    min-height: 0;
+  }
+  .btn-glass {
+    margin-left: 0;
+    flex: 1;
+  }
+  .big-numbers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--space-xl);
+  }
   .hdr-nav,
   .hdr-login {
     display: none;
@@ -1211,15 +1475,8 @@ h3 {
   .two-col,
   .leaders,
   .admissions,
-  .page-head.with-photo,
-  .feature-list li {
+  .page-head.with-photo {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .feature-list li:nth-child(even) img {
-    order: 0;
-  }
-  .feature-list li {
-    gap: var(--space-lg);
   }
 }
 
@@ -1268,9 +1525,6 @@ h3 {
   .leader {
     grid-template-columns: 96px minmax(0, 1fr);
     gap: var(--space-md);
-  }
-  .pair {
-    grid-template-columns: minmax(0, 1fr);
   }
   .phone-bar {
     position: fixed;
