@@ -1,12 +1,13 @@
 /* Hallmark · shape: photo doors · genre: editorial · theme: custom · redesign: full · job: visit · idea: "the motto, Love, Truth & Joy, set huge beside the school's own photographs, which open like doors into the school" · vibe: "bright, warm, proud, plain-spoken village school"
- * paper: oklch(99.2% 0.003 85) · accent: oklch(84% 0.165 82) · display: Urbanist · body: Figtree · hero: the motto stacked on the left, four photo panels (assembly, library, computers, science) that open on hover or focus · nav: wordmark, five pages, one action · footer: navy-black mast with address, phones and pages · imagery: photographs (the school's own) · signature: the opening photo panels of the real school
+ * paper: oklch(99.2% 0.003 85) · accent: oklch(84% 0.165 82) · display: Urbanist · body: Figtree · hero: sky band over cream, the motto in three lines with the class picker as a search pill and a facts box, beside a fan of three tilted pastel cards to Admissions, Campus and About · nav: wordmark, five pages, one action · footer: navy-black mast with address, phones and pages · imagery: photographs (the school's own) · signature: the fan of tilted cards, each a door to one part of the school
  * axes: light/grotesk-heavy/warm · posture: split, with one full marigold band for admissions (the emblem's sun, the page's one call) · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R3 V4 · weakest: R (range), the photos are phone snapshots, so they sit in calm rounded frames and the type and colour carry the rest */
 /* Hallmark · answered F4 · the ink button appears only on the marigold admissions band, where a marigold button would vanish */
 /* Hallmark · dismissed F7 · the pill radius sits only on controls: nav links, the class picker, buttons and the step numbers */
 /* Hallmark · dismissed F15 · the hero, the photo grids and the two-column text pages use three deliberate gaps for three densities */
+/* Hallmark · dismissed 28a · the life-at-school fan sits below the hero, so its photos load lazily on purpose */
 /* Hallmark · dismissed 23 · the marigold admissions band is the declared posture, once per page, the emblem's sun as the one call */
-/* Hallmark · reference: MotionSites "Learnly" for the site, "Learnly" for the home hero, "Villa Tour" for /campus, "Talent Collective" for /about, each chosen by the owner */
+/* Hallmark · reference: MotionSites "Learnly" for the site, "Find Your Stay" for the home hero, "Coastal Cards" for the life-at-school fan, "Villa Tour" for /campus, "Talent Collective" for /about, each chosen by the owner */
 @import url('./tokens.css');
 @import url('./base.css');
 
@@ -219,214 +220,333 @@ h3 {
   color: var(--color-navy);
 }
 
-/* ------------------------------------------------------------------ notice */
-.notice {
-  background: var(--color-accent);
-  color: var(--color-accent-ink);
-  font-weight: 500;
+/* ------------------------------------------------------------------ home hero (after "Find Your Stay") */
+.fy {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(
+    to bottom,
+    var(--color-sky) 0,
+    var(--color-sky) 26%,
+    var(--color-cream) 26%
+  );
 }
-.notice .container {
-  display: block;
-  padding-block: var(--space-sm);
-}
-.notice a {
-  font-weight: 700;
-  text-decoration-thickness: 2px;
-}
-.notice a:hover {
-  text-decoration-thickness: 3px;
-}
-
-/* ------------------------------------------------------------------ hero */
-.hero {
+.fy-grid {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--space-2xl);
   align-items: center;
-  padding-block: var(--space-xl) var(--space-2xl);
+  min-height: min(760px, calc(100svh - var(--header-h)));
+  padding-block: var(--space-2xl);
 }
-.hero-h {
-  font-size: clamp(3.5rem, 6.4vw, 6.25rem);
+.fy-text {
+  padding-top: var(--space-3xl);
+}
+.fy-h {
+  display: flex;
+  flex-direction: column;
+  font-size: clamp(2.75rem, 4.8vw, 4.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+.fy-l1 {
+  font-weight: 300;
+}
+.fy-l2 {
   font-weight: 800;
-  line-height: 0.94;
   letter-spacing: -0.045em;
 }
-.hero-h span {
-  display: block;
-}
-.hero-p {
-  margin-top: var(--space-lg);
+.fy-p {
+  margin-top: var(--space-md);
   font-size: var(--text-lead);
   color: var(--color-ink-2);
-  max-width: 30ch;
+  max-width: 34ch;
 }
-.pick {
+.fy-pick {
   display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  max-width: 460px;
   margin-top: var(--space-xl);
-  max-width: 420px;
-  border-radius: var(--radius-pill);
-  background: var(--color-card);
-  box-shadow: var(--shadow-card);
   padding: var(--space-2xs);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper-3);
 }
-.pick select {
+.fy-go {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-white-ink);
+}
+.fy-go svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.fy-pick select {
   flex: 1;
   min-width: 0;
-  min-height: 48px;
-  padding: 0 var(--space-md);
+  min-height: 44px;
+  padding: 0 var(--space-xs);
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
   color: var(--color-ink);
+  font-weight: 500;
   cursor: pointer;
 }
-.pick select:focus-visible {
+.fy-pick select:focus-visible {
   outline-offset: -2px;
 }
-.hero-call {
-  display: inline-flex;
-  align-items: center;
+.fy-submit {
+  flex: none;
   min-height: 44px;
-  margin-top: var(--space-sm);
-  color: var(--color-muted);
-  font-weight: 500;
+  padding: 0 var(--space-lg);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
 }
-.hero-call:hover {
-  color: var(--color-ink);
+.fy-submit:hover {
+  background: var(--color-accent-2);
+}
+.fy-submit:active {
+  transform: scale(0.97);
+}
+.fy-stats {
+  display: inline-grid;
+  grid-template-columns: repeat(3, auto);
+  margin: var(--space-2xl) 0 0;
+  padding: var(--space-md) var(--space-xs);
+  border: 1.5px solid var(--color-rule);
+  border-radius: var(--radius-card);
+}
+.fy-stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  padding: 0 var(--space-lg);
+}
+.fy-stats div + div {
+  border-left: 1.5px solid var(--color-rule);
+}
+.fy-stats dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+.fy-stats dt {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
 }
 
-.panels {
-  display: flex;
-  gap: var(--space-sm);
-  height: clamp(420px, calc(100svh - var(--header-h) - 190px), 600px);
+.fy-fan {
+  position: relative;
+  height: 600px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.panel {
-  position: relative;
-  flex: 1 1 0;
-  min-width: 0;
-  overflow: hidden;
-  border-radius: var(--radius-photo);
-  background: var(--color-paper-3);
-}
-.panel[data-open] {
-  flex-grow: 5.5;
-}
-.panel img {
+.fy-card {
   position: absolute;
-  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+  padding: var(--space-lg);
+  border-radius: 28px;
+  overflow: hidden;
+  color: var(--color-ink);
+  box-shadow: var(--shadow-lift);
+  transition: transform var(--dur-long) var(--ease-out);
+}
+.fy-card p {
+  color: var(--color-ink-2);
+  font-weight: 500;
+}
+.fy-card-h {
+  max-width: 11ch;
+  margin-bottom: var(--space-xs);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+.fy-card-1 {
+  top: 0;
+  right: 0;
+  width: 330px;
+  height: 290px;
+  background: var(--color-peach);
+  transform: rotate(14deg);
+}
+.fy-card-2 {
+  top: 120px;
+  left: 4%;
+  width: 320px;
+  height: 440px;
+  background: var(--color-mint);
+  transform: rotate(-11deg);
+}
+.fy-card-3 {
+  top: 200px;
+  right: 2%;
+  width: 340px;
+  height: 400px;
+  background: var(--color-sky-card);
+}
+.fy-card-1:hover {
+  transform: rotate(10deg) translateY(-6px);
+}
+.fy-card-2:hover {
+  transform: rotate(-7deg) translateY(-6px);
+}
+.fy-card-3:hover {
+  transform: translateY(-6px);
+}
+.fy-arrow {
+  position: absolute;
+  top: var(--space-lg);
+  right: var(--space-lg);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-white-ink);
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    transform var(--dur-short) var(--ease-out);
+}
+.fy-arrow:hover {
+  background: var(--color-navy-2);
+  transform: rotate(45deg);
+}
+.fy-arrow svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Two-tone photos, as in the reference: a grey picture multiplied into the card colour. */
+.fy-card-img {
+  margin-top: auto;
+  width: 100%;
+  height: 52%;
+  object-fit: cover;
+  border-radius: var(--radius-card);
+  filter: grayscale(1) contrast(1.15) brightness(1.05);
+  mix-blend-mode: multiply;
+}
+.fy-card-3 .fy-card-img {
+  height: 50%;
+}
+
+/* ------------------------------------------------------------------ life at school (after "Coastal Cards") */
+.cc {
+  overflow: hidden;
+  padding-top: var(--section-gap-s);
+  background: var(--color-paper-2);
+}
+.cc-head {
+  text-align: center;
+}
+.cc-h {
+  font-size: clamp(2.75rem, 6vw, 5.5rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+.cc-p {
+  margin: var(--space-md) auto 0;
+  max-width: 40ch;
+  font-size: var(--text-lead);
+  color: var(--color-ink-2);
+}
+.cc-fan {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  margin: var(--space-2xl) 0 calc(var(--space-3xl) * -1);
+  padding: 0 0 var(--space-3xl);
+  list-style: none;
+}
+.cc-card {
+  flex: none;
+  width: clamp(180px, 19vw, 290px);
+  margin-inline: calc(var(--space-lg) * -1);
+  transform: translateY(var(--y)) rotate(var(--r));
+  transform-origin: 50% 100%;
+  transition: translate var(--dur-short) var(--ease-out);
+}
+.cc-card:nth-child(3) {
+  z-index: 3;
+}
+.cc-card:nth-child(2),
+.cc-card:nth-child(4) {
+  z-index: 2;
+}
+.cc-card:hover {
+  z-index: 4;
+  translate: 0 -18px;
+}
+.cc-card figure {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--color-paper-3);
+  box-shadow: var(--shadow-lift);
+}
+.cc-card img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.panel::after {
-  content: '';
+.cc-card figcaption {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, var(--color-shade), transparent 55%);
-  pointer-events: none;
-}
-.panel-btn {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  width: 100%;
-  border: 0;
-  border-radius: inherit;
-  background: transparent;
-  cursor: pointer;
-}
-.panel[data-open] .panel-btn {
-  cursor: default;
-}
-.panel-btn:focus-visible {
-  outline: 3px solid var(--color-focus-on-dark);
-  outline-offset: -5px;
-}
-.panel-side {
-  position: absolute;
-  left: 50%;
-  bottom: var(--space-lg);
-  z-index: 2;
-  writing-mode: vertical-rl;
-  transform: translateX(-50%) rotate(180deg);
-  color: var(--color-card);
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.25rem;
-  white-space: nowrap;
-}
-.panel-cap {
-  position: absolute;
-  left: var(--space-lg);
-  right: var(--space-lg);
-  bottom: var(--space-lg);
-  z-index: 2;
-  display: none;
-  flex-direction: column;
-  gap: var(--space-2xs);
-  color: var(--color-card);
-}
-.panel-cap b {
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.05;
-}
-.panel[data-open] .panel-cap {
-  display: flex;
-}
-.panel[data-open] .panel-side {
-  display: none;
-}
-::view-transition-group(*) {
-  animation-duration: var(--dur-long);
-  animation-timing-function: var(--ease-out);
-}
-
-/* ------------------------------------------------------------------ facts */
-.facts-band {
-  padding-block: var(--space-xl) var(--section-gap-s);
-  text-align: center;
-}
-.facts-h {
-  font-size: var(--text-title);
+  inset: auto 0 0;
+  padding: var(--space-xl) var(--space-md) var(--space-md);
+  background: linear-gradient(to top, var(--color-shade), transparent);
+  color: var(--color-white-ink);
   font-weight: 600;
-  letter-spacing: -0.015em;
+  font-size: var(--text-sm);
 }
-.facts {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: var(--space-xl) 0 0;
-  border-block: var(--rule-hair) solid var(--color-rule);
-}
-.facts div {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: var(--space-2xs);
-  padding: var(--space-xl) var(--space-md);
-}
-.facts div + div {
-  border-left: var(--rule-hair) solid var(--color-rule);
-}
-.facts dt {
-  color: var(--color-muted);
-}
-.facts dd {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(2.5rem, 4vw, 3.5rem);
-  letter-spacing: -0.04em;
-  line-height: 1;
-}
-.facts dd small {
-  font-size: 0.45em;
-  letter-spacing: 0;
-  font-weight: 700;
+/* The fan opens from a stack as the section scrolls in (supported browsers, motion allowed). */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .cc-card {
+      animation: cc-open linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+    @keyframes cc-open {
+      from {
+        transform: translateY(140px) rotate(0deg);
+      }
+    }
+  }
 }
 
 /* ------------------------------------------------------------------ bands and section heads */
@@ -1568,21 +1688,24 @@ h3 {
 }
 
 @media (max-width: 62rem) {
-  .hero {
+  .fy {
+    background: linear-gradient(
+      to bottom,
+      var(--color-sky) 0,
+      var(--color-sky) 120px,
+      var(--color-cream) 120px
+    );
+  }
+  .fy-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-xl);
+    min-height: 0;
   }
-  .panels {
-    height: 440px;
+  .fy-text {
+    padding-top: calc(120px - var(--space-2xl) + var(--space-xl));
   }
-  .facts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .facts div:nth-child(3) {
-    border-left: 0;
-  }
-  .facts div:nth-child(n + 3) {
-    border-top: var(--rule-hair) solid var(--color-rule);
+  .fy-fan {
+    width: min(100%, 560px);
+    margin-inline: auto;
   }
   .stage-grid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -1681,34 +1804,62 @@ h3 {
   .hdr .btn-accent {
     display: none;
   }
-  .hero {
-    padding-top: var(--space-lg);
-  }
-  .pick {
-    max-width: none;
-  }
-  /* Phones: a row of photos to swipe, every one with its caption. */
-  .panels {
-    height: 380px;
-    margin-inline: calc(var(--gutter) * -1);
-    padding-inline: var(--gutter);
+  /* Phones: the photos become a row to swipe. */
+  .cc-fan {
+    justify-content: flex-start;
+    gap: var(--space-sm);
+    margin-bottom: 0;
+    padding: 0 var(--gutter) var(--section-gap-s);
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
   }
-  .panel,
-  .panel[data-open] {
-    flex: 0 0 82%;
+  .cc-card {
+    width: 70%;
+    margin-inline: 0;
+    transform: none;
+    animation: none;
     scroll-snap-align: center;
   }
-  .panel-side {
-    display: none;
+  /* Phones: a smaller fan under the text. */
+  .fy-fan {
+    height: 470px;
   }
-  .panel-cap {
-    display: flex;
+  .fy-card {
+    padding: var(--space-md);
   }
-  .panel-btn {
-    display: none;
+  .fy-card-h {
+    font-size: var(--text-xl);
+  }
+  .fy-card-1 {
+    width: 62%;
+    height: 220px;
+    transform: rotate(10deg);
+  }
+  .fy-card-2 {
+    top: 90px;
+    left: 0;
+    width: 60%;
+    height: 330px;
+    transform: rotate(-8deg);
+  }
+  .fy-card-3 {
+    top: 150px;
+    width: 62%;
+    height: 310px;
+  }
+  .fy-arrow {
+    top: var(--space-md);
+    right: var(--space-md);
+    width: 48px;
+    height: 48px;
+  }
+  .fy-stats {
+    display: grid;
+    padding-inline: 0;
+  }
+  .fy-stats div {
+    padding: 0 var(--space-xs);
   }
   .principal {
     grid-template-columns: minmax(0, 1fr);
@@ -1733,12 +1884,6 @@ h3 {
 }
 
 @media (max-width: 40rem) {
-  .facts dd {
-    font-size: 2.25rem;
-  }
-  .facts div {
-    padding: var(--space-lg) var(--space-sm);
-  }
   .stage-grid {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'head' 'frame' 'faces' 'words' 'bar';
