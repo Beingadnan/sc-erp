@@ -9,7 +9,7 @@ import { SCHOOL } from '@/content';
 // Fonts are downloaded at build time and served from this site (no request to Google from visitors).
 const display = Urbanist({
   subsets: ['latin'],
-  weight: ['600', '700', '800'],
+  weight: ['300', '600', '700', '800'],
   variable: '--f-display',
 });
 const body = Figtree({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--f-body' });

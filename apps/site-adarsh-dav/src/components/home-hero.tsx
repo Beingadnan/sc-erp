@@ -1,106 +1,112 @@
-import { Pic } from '@/components/pic';
-import { ADMISSION_CLASSES, PEOPLE, PHOTOS, SCHOOL } from '@/content';
+import Link from 'next/link';
+import { ADMISSION_CLASSES, PEOPLE, PHOTOS, SCHOOL, STATS } from '@/content';
 
-const tel = (p: string) => `tel:${p.replace(/\s/g, '')}`;
+const classrooms = STATS.find((s) => s.label === 'Classrooms')?.value ?? '25';
 
-/** LKG to X, in order; the last one is not open for new admissions. */
-const LADDER = ['LKG', 'UKG', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+function GoIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden>
+      <path d="M7 17 17 7M9 7h8v8" />
+    </svg>
+  );
+}
 
 /**
- * Home hero (after MotionSites "Mindora"): a washed-out photo of the school behind a centred
- * motto, one line and the class picker, then three tall photo cards carrying the school's
- * own figures. No script: the class picker is a plain GET form.
+ * Home hero (after MotionSites "Find Your Stay"): a sky band over cream, the motto in three
+ * lines on the left with the class picker as a search pill and a facts box, and a fan of three
+ * tilted cards on the right that lead to Admissions, Campus and About. No script needed.
  */
 export function HomeHero() {
   return (
-    <section className="mh" aria-labelledby="hero-h">
-      <div className="mh-bg" aria-hidden>
-        <img src={`${PHOTOS.assembly.src}-800.webp`} alt="" width={800} height={387} />
-      </div>
+    <section className="fy" aria-labelledby="hero-h">
+      <div className="container fy-grid">
+        <div className="fy-text">
+          <h1 id="hero-h" className="fy-h">
+            <span className="fy-l1">A school of</span>
+            <span className="fy-l2">Love, Truth &amp; Joy</span>
+            <span className="fy-l1">in Bishnugarh.</span>
+          </h1>
+          <p className="fy-p">CBSE, from LKG to Class X. Admissions open up to Class IX.</p>
 
-      <div className="container mh-inner">
-        <h1 id="hero-h" className="mh-h">
-          Love, Truth &amp; Joy,
-          <br />
-          from LKG to Class&nbsp;X.
-        </h1>
-        <p className="mh-p">A CBSE school in Chedra, Bishnugarh, Hazaribag.</p>
+          {/* Works without JavaScript: a plain GET to the admissions page with the class chosen. */}
+          <form className="fy-pick" action="/admissions" method="get">
+            <span className="fy-go" aria-hidden>
+              <svg viewBox="0 0 24 24">
+                <path d="M3 10 12 5l9 5-9 5-9-5Z" />
+                <path d="M7 12v4c0 1 2.2 2.5 5 2.5s5-1.5 5-2.5v-4" />
+              </svg>
+            </span>
+            <label htmlFor="pick-class" className="visually-hidden">
+              Class you are looking for
+            </label>
+            <select id="pick-class" name="class" defaultValue="">
+              <option value="" disabled>
+                Choose a class
+              </option>
+              {ADMISSION_CLASSES.map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+            <button type="submit" className="fy-submit">
+              Enquire
+            </button>
+          </form>
 
-        <form className="pick mh-pick" action="/admissions" method="get">
-          <label htmlFor="pick-class" className="visually-hidden">
-            Class you are looking for
-          </label>
-          <select id="pick-class" name="class" defaultValue="">
-            <option value="" disabled>
-              Choose a class
-            </option>
-            {ADMISSION_CLASSES.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
-          <button type="submit" className="btn btn-ink">
-            Enquire
-          </button>
-        </form>
-        <a className="mh-call" href={tel(SCHOOL.phones[0]!)}>
-          Or call the office on {SCHOOL.phones[0]}
-        </a>
-
-        <ul className="mh-cards">
-          <li className="mh-card">
-            <Pic photo={PHOTOS.building} sizes="(max-width: 48rem) 88vw, 30vw" eager />
-            <div className="mh-glass">
-              <h2 className="mh-card-h">Our campus</h2>
-              <p className="mh-fig num">
-                12,342<small> m²</small>
-              </p>
-              <p className="mh-note">
-                {SCHOOL.address.split(',').slice(0, 2).join(',')}, with 25 classrooms and 3
-                laboratories.
-              </p>
+          <dl className="fy-stats">
+            <div>
+              <dt>CBSE affiliation</dt>
+              <dd className="num">{SCHOOL.affiliationNo}</dd>
             </div>
+            <div>
+              <dt>Teachers</dt>
+              <dd className="num">{PEOPLE.staff.total}</dd>
+            </div>
+            <div>
+              <dt>Classrooms</dt>
+              <dd className="num">{classrooms}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <ul className="fy-fan">
+          <li className="fy-card fy-card-1">
+            <h2 className="fy-card-h">Admissions open</h2>
+            <p>LKG to Class IX</p>
+            <p>Forms at the school office</p>
+            <Link className="fy-arrow" href="/admissions" aria-label="How to apply">
+              <GoIcon />
+            </Link>
           </li>
-
-          <li className="mh-card">
-            <Pic photo={PHOTOS.staff} sizes="(max-width: 48rem) 88vw, 30vw" eager />
-            <div className="mh-glass">
-              <h2 className="mh-card-h">Our teachers</h2>
-              <div className="mh-chip">
-                <p className="mh-fig num">{PEOPLE.staff.total}</p>
-                <dl className="mh-split">
-                  <div>
-                    <dt>Graduate teachers</dt>
-                    <dd className="num">{PEOPLE.staff.tgt}</dd>
-                  </div>
-                  <div>
-                    <dt>Primary teachers</dt>
-                    <dd className="num">{PEOPLE.staff.prt}</dd>
-                  </div>
-                </dl>
-              </div>
-              <p className="mh-note">With a special educator and a counsellor.</p>
-            </div>
+          <li className="fy-card fy-card-2">
+            <h2 className="fy-card-h">Our campus</h2>
+            <p>12,342 m² on Block Road</p>
+            <p>Library and 3 labs</p>
+            <Link className="fy-arrow" href="/campus" aria-label="Walk the campus">
+              <GoIcon />
+            </Link>
+            <img
+              className="fy-card-img"
+              src={`${PHOTOS.library.src}-800.webp`}
+              alt=""
+              width={800}
+              height={533}
+            />
           </li>
-
-          <li className="mh-card">
-            <Pic photo={PHOTOS.assembly} sizes="(max-width: 48rem) 88vw, 30vw" eager />
-            <div className="mh-glass">
-              <h2 className="mh-card-h">Our classes</h2>
-              <ol className="mh-ladder" aria-label="Classes LKG to X">
-                {LADDER.map((c, n) => (
-                  <li
-                    key={c}
-                    data-open={n < LADDER.length - 1 || undefined}
-                    data-label={['LKG', 'I', 'V', 'X'].includes(c) || undefined}
-                  >
-                    <span>{c}</span>
-                  </li>
-                ))}
-              </ol>
-              <p className="mh-note">
-                CBSE affiliation no. {SCHOOL.affiliationNo}. New admissions up to Class IX.
-              </p>
-            </div>
+          <li className="fy-card fy-card-3">
+            <h2 className="fy-card-h">Our school</h2>
+            <p>{SCHOOL.motto}</p>
+            <p>Rooted in Vedic heritage</p>
+            <Link className="fy-arrow" href="/about" aria-label="About the school">
+              <GoIcon />
+            </Link>
+            <img
+              className="fy-card-img"
+              src={`${PHOTOS.building.src}-800.webp`}
+              alt="The school building on Block Road"
+              width={800}
+              height={533}
+              fetchPriority="high"
+            />
           </li>
         </ul>
       </div>

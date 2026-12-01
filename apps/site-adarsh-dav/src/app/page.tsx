@@ -8,12 +8,6 @@ const tel = (p: string) => `tel:${p.replace(/\s/g, '')}`;
 export default function Home() {
   return (
     <>
-      <p className="notice">
-        <span className="container">
-          Admissions are open for LKG to Class IX. <Link href="/admissions">How to apply</Link>
-        </span>
-      </p>
-
       <HomeHero />
 
       {/* ---------------------------------------------------------------- principal */}

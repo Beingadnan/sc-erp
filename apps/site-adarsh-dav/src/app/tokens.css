@@ -67,6 +67,11 @@
   --color-glass-hover: oklch(97% 0.01 85 / 0.12);
   --color-glass-ink-2: oklch(92% 0.015 85);
   --color-white-ink: oklch(98.5% 0.006 85);
+  --color-sky: oklch(89% 0.045 235);
+  --color-cream: oklch(98% 0.014 85);
+  --color-peach: oklch(90% 0.06 75);
+  --color-mint: oklch(88% 0.04 175);
+  --color-sky-card: oklch(87% 0.05 235);
   --color-card: oklch(99.7% 0.006 85);
   --font-display: var(--f-display), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--f-body), ui-sans-serif, system-ui, sans-serif;
@@ -78,5 +83,6 @@
   --rule-hair: 1px;
   --shadow-card: 0 1px 2px oklch(23% 0.035 252 / 0.06), 0 12px 32px oklch(23% 0.035 252 / 0.07);
   --header-h: 72px;
+  --shadow-lift: 0 18px 40px oklch(23% 0.035 252 / 0.12);
   --tracking-display: -0.035em;
 }
