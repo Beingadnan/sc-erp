@@ -22,18 +22,18 @@ const NAV = [
   ['contact', 'Contact'],
 ] as const;
 
-function Heading({
-  kicker,
-  title,
-  children,
-}: {
-  kicker: string;
-  title: string;
-  children?: React.ReactNode;
-}) {
+/** Small external-link arrow, drawn (not a text glyph). */
+function Arrow() {
+  return (
+    <svg className="arrow" viewBox="0 0 16 16" aria-hidden>
+      <path d="M5 11 11 5M6 5h5v5" />
+    </svg>
+  );
+}
+
+function Heading({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
     <div className="sec-head" data-reveal>
-      <p className="kicker">{kicker}</p>
       <h2>{title}</h2>
       {children && <p className="lead">{children}</p>}
     </div>
@@ -47,8 +47,8 @@ export default function Home() {
 
       <nav className="sticky-nav" aria-label="Sections">
         <a href="#top" className="sn-brand">
-          <img src={SCHOOL.logo} alt="" width={28} height={28} referrerPolicy="no-referrer" />
-          Adarsh D.A.V.
+          <img src={SCHOOL.logo} alt="" height={26} referrerPolicy="no-referrer" />
+          <span>Adarsh D.A.V.</span>
         </a>
         <div className="sn-links">
           {NAV.map(([id, label]) => (
@@ -57,14 +57,14 @@ export default function Home() {
             </a>
           ))}
         </div>
-        <a href="#admissions" className="pill pill-dark sn-cta">
+        <a href="#admissions" className="pill pill-dark sn-cta" aria-label="Admission enquiry">
           Enquire
         </a>
       </nav>
 
       {/* ------------------------------------------------------------------ about */}
       <section id="about" className="sec">
-        <Heading kicker="Our school" title="Rooted in heritage. Ready for tomorrow.">
+        <Heading title="Rooted in heritage. Ready for tomorrow.">
           {SCHOOL.name} in {SCHOOL.place} gives value-based education drawn from our ancient Vedic
           heritage, while keeping pace with modern learning — from LKG to the Class X board exam.
         </Heading>
@@ -78,11 +78,11 @@ export default function Home() {
         </div>
         <div className="vm">
           <article data-reveal>
-            <p className="kicker">Vision</p>
+            <h3>Vision</h3>
             <p>{VISION}</p>
           </article>
           <article data-reveal>
-            <p className="kicker">Mission</p>
+            <h3>Mission</h3>
             <p>{MISSION}</p>
           </article>
         </div>
@@ -90,7 +90,7 @@ export default function Home() {
 
       {/* ------------------------------------------------------------------ leaders */}
       <section id="leaders" className="sec sec-dark">
-        <Heading kicker="People" title="Led with care." />
+        <Heading title="Led with care." />
         <div className="leaders">
           {[PEOPLE.principal, PEOPLE.secretary].map((p) => (
             <article key={p.name} className="leader" data-reveal>
@@ -98,7 +98,7 @@ export default function Home() {
                 <img src={p.photo} alt={p.name} loading="lazy" referrerPolicy="no-referrer" />
               </div>
               <div>
-                <p className="kicker">{p.role}’s message</p>
+                <h3 className="leader-h">{p.role}’s message</h3>
                 {p.message.map((m) => (
                   <p key={m} className="quote">
                     {m}
@@ -145,7 +145,7 @@ export default function Home() {
 
       {/* ------------------------------------------------------------------ academics */}
       <section id="academics" className="sec">
-        <Heading kicker="Academics" title="LKG to Class X, on the CBSE curriculum.">
+        <Heading title="LKG to Class X, on the CBSE curriculum.">
           Affiliated to the Central Board of Secondary Education (Affiliation No.{' '}
           {SCHOOL.affiliationNo}, School Code {SCHOOL.schoolCode}).
         </Heading>
@@ -168,7 +168,7 @@ export default function Home() {
 
       {/* ------------------------------------------------------------------ campus */}
       <section id="campus" className="sec sec-cream">
-        <Heading kicker="Campus" title="Room to learn, room to play.">
+        <Heading title="Room to learn, room to play.">
           A large, secured campus on Block Road with a big playground and play equipment, internet,
           computer and science laboratories.
         </Heading>
@@ -204,7 +204,7 @@ export default function Home() {
 
       {/* ------------------------------------------------------------------ rules */}
       <section id="rules" className="sec">
-        <Heading kicker="Every day" title="Rules and uniform." />
+        <Heading title="Rules and uniform." />
         <div className="two">
           <ol className="rules" data-reveal>
             {RULES.map((r) => (
@@ -212,7 +212,8 @@ export default function Home() {
             ))}
           </ol>
           <div className="uniform" data-reveal>
-            <p className="kicker">Uniform · {UNIFORM.note}</p>
+            <h3>Uniform</h3>
+            <p className="u-note">{UNIFORM.note}</p>
             <dl>
               <dt>Girls</dt>
               <dd>{UNIFORM.girls}</dd>
@@ -229,8 +230,8 @@ export default function Home() {
       <section id="admissions" className="sec sec-dark">
         <div className="two">
           <div data-reveal>
-            <p className="kicker">Admissions open · LKG to Class IX</p>
             <h2 className="big-h">Begin at Adarsh D.A.V.</h2>
+            <p className="lead">Admissions are open for LKG to Class IX.</p>
             <ol className="steps">
               <li>Send an enquiry here — the office calls you back.</li>
               <li>Collect the prospectus and admission form from the school office.</li>
@@ -248,7 +249,7 @@ export default function Home() {
 
       {/* ------------------------------------------------------------------ disclosure */}
       <section id="disclosure" className="sec">
-        <Heading kicker="CBSE" title="Mandatory public disclosure." />
+        <Heading title="Mandatory public disclosure." />
         <div className="two">
           <dl className="facts" data-reveal>
             {DISCLOSURE.facts.map(([k, v]) => (
@@ -263,7 +264,9 @@ export default function Home() {
               <li key={k}>
                 <a href={href} target="_blank" rel="noopener noreferrer">
                   {k}
-                  <span aria-hidden>PDF ↗</span>
+                  <span>
+                    PDF <Arrow />
+                  </span>
                 </a>
               </li>
             ))}
@@ -275,19 +278,19 @@ export default function Home() {
       <footer id="contact" className="footer">
         <div className="f-grid">
           <div>
-            <img src={SCHOOL.logo} alt="" width={56} height={56} referrerPolicy="no-referrer" />
+            <img src={SCHOOL.logo} alt={SCHOOL.name} height={44} referrerPolicy="no-referrer" />
             <p className="f-name">{SCHOOL.name}</p>
             <p className="muted">{SCHOOL.motto}</p>
           </div>
           <div>
-            <p className="kicker">Visit</p>
+            <h3>Visit</h3>
             <p>{SCHOOL.address}</p>
             <a href={SCHOOL.mapUrl} target="_blank" rel="noopener noreferrer">
-              Open in Maps ↗
+              Open in Maps <Arrow />
             </a>
           </div>
           <div>
-            <p className="kicker">Call · write</p>
+            <h3>Call or write</h3>
             {SCHOOL.phones.map((p) => (
               <a key={p} href={`tel:${p.replace(/\s/g, '')}`}>
                 {p}
@@ -300,7 +303,7 @@ export default function Home() {
             ))}
           </div>
           <div>
-            <p className="kicker">Hours</p>
+            <h3>Hours</h3>
             <p>{SCHOOL.hours}</p>
           </div>
         </div>

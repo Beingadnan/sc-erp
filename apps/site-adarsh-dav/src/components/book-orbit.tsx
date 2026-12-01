@@ -519,11 +519,20 @@ export function BookOrbit() {
     el.addEventListener('pointerleave', onLeave);
     window.addEventListener('pointerup', onUp);
     el.addEventListener('wheel', onWheel, { passive: true });
+    // An interrupted gesture (second finger, scroll take-over, window switch) just lets go.
+    const onCancel = () => {
+      L.drag = null;
+      L.spin = null;
+    };
+    window.addEventListener('pointercancel', onCancel);
+    window.addEventListener('blur', onCancel);
     return () => {
       el.removeEventListener('pointermove', onMove);
       el.removeEventListener('pointerleave', onLeave);
       window.removeEventListener('pointerup', onUp);
       el.removeEventListener('wheel', onWheel);
+      window.removeEventListener('pointercancel', onCancel);
+      window.removeEventListener('blur', onCancel);
     };
   }, [open, say]);
 
@@ -560,8 +569,18 @@ export function BookOrbit() {
     return () => window.clearInterval(t);
   }, []);
 
+  // The chapter view takes keyboard focus while open and gives it back to the book on close.
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  const lastFocus = useRef<number | null>(null);
   useEffect(() => {
     document.body.classList.toggle('focus', focus !== null);
+    if (focus !== null) {
+      lastFocus.current = focus;
+      closeBtn.current?.focus({ preventScroll: true });
+    } else if (lastFocus.current !== null) {
+      bookEls.current[lastFocus.current]?.focus({ preventScroll: true });
+      lastFocus.current = null;
+    }
   }, [focus]);
 
   const bookDown = (i: number) => (e: React.PointerEvent) => {
@@ -802,12 +821,18 @@ export function BookOrbit() {
 
       {f && (
         <>
-          <button type="button" className="fx-btn fx-close" onClick={close} aria-label="Close">
+          <button
+            ref={closeBtn}
+            type="button"
+            className="fx-btn fx-close"
+            onClick={close}
+            aria-label="Close the chapter"
+          >
             <svg viewBox="0 0 24 24" aria-hidden>
               <path d="M6 6l12 12M18 6 6 18" />
             </svg>
           </button>
-          <div className="panel" role="dialog" aria-label={f.title}>
+          <div className="panel" role="dialog" aria-modal="false" aria-label={f.title}>
             <p className="pk">
               {f.cat} · {f.by}
             </p>
@@ -831,19 +856,19 @@ export function BookOrbit() {
             </div>
           </div>
           <div className="fx-nav">
-            {(['←', '→'] as const).map((a) => (
+            {(['ArrowLeft', 'ArrowRight'] as const).map((key) => (
               <button
-                key={a}
+                key={key}
                 type="button"
                 className="fx-btn"
-                aria-label={a === '←' ? 'Previous chapter' : 'Next chapter'}
-                onClick={() =>
-                  window.dispatchEvent(
-                    new KeyboardEvent('keydown', { key: a === '←' ? 'ArrowLeft' : 'ArrowRight' }),
-                  )
-                }
+                aria-label={key === 'ArrowLeft' ? 'Previous chapter' : 'Next chapter'}
+                onClick={() => window.dispatchEvent(new KeyboardEvent('keydown', { key }))}
               >
-                {a}
+                <svg viewBox="0 0 24 24" aria-hidden>
+                  <path
+                    d={key === 'ArrowLeft' ? 'M19 12H5M11 6l-6 6 6 6' : 'M5 12h14M13 6l6 6-6 6'}
+                  />
+                </svg>
               </button>
             ))}
           </div>

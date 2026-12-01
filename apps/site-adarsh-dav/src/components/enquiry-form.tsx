@@ -62,7 +62,9 @@ export function EnquiryForm() {
       setError(
         res.status === 429
           ? 'Too many enquiries from this connection. Please call the office instead.'
-          : (json.error?.message ?? 'Could not send. Please call the office.'),
+          : res.status === 404 || res.status >= 500
+            ? `Online enquiries are not available right now. Please call the office on ${SCHOOL.phones[0]}.`
+            : (json.error?.message ?? 'Could not send. Please call the office.'),
       );
     } catch {
       setError('Could not reach the school. Please call the office.');
