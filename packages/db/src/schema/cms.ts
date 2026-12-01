@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   boolean,
+  date,
   check,
   foreignKey,
   index,
@@ -11,7 +12,7 @@ import {
   unique,
   uuid,
 } from 'drizzle-orm/pg-core';
-import { campuses, tenants, users } from './platform.js';
+import { campuses, tenantMemberships, tenants, users } from './platform.js';
 import { idColumn, timestamps } from './types.js';
 
 /* ------------------------------------------------------------------------------------
@@ -92,10 +93,26 @@ export const admissionInquiries = pgTable(
     status: text('status').notNull().default('new'),
     /** Parent agreed to be contacted about admission (DPDP consent record). */
     consentAt: timestamp('consent_at', { withTimezone: true }).notNull(),
+    /** Phase 21 (CRM): who follows it up, how keen the family is, and the next call. */
+    assignedTo: uuid('assigned_to'),
+    interest: text('interest').notNull().default('warm'),
+    nextFollowUpOn: date('next_follow_up_on'),
+    lostReason: text('lost_reason'),
     ...timestamps,
   },
   (t) => [
     unique('admission_inquiries_tenant_id_id_uq').on(t.tenantId, t.id),
+    foreignKey({
+      name: 'admission_inquiries_assignee_fk',
+      columns: [t.tenantId, t.assignedTo],
+      foreignColumns: [tenantMemberships.tenantId, tenantMemberships.id],
+    }).onDelete('set null'),
+    index('admission_inquiries_follow_idx').on(t.tenantId, t.nextFollowUpOn),
+    check('admission_inquiries_interest_chk', sql`${t.interest} in ('hot', 'warm', 'cold')`),
+    check(
+      'admission_inquiries_lost_chk',
+      sql`${t.lostReason} is null or ${t.lostReason} in ('joined_other_school', 'fees', 'distance', 'no_seat', 'not_reachable', 'not_interested', 'admitted', 'other')`,
+    ),
     foreignKey({
       name: 'admission_inquiries_campus_fk',
       columns: [t.tenantId, t.campusId],
@@ -112,3 +129,28 @@ export const admissionInquiries = pgTable(
   ],
 );
 // cms_pages.published_version_id → cms_page_versions is added in 0007 (circular reference).
+
+/** Each call, visit or message to an inquiring family. Append-only. */
+export const inquiryFollowups = pgTable(
+  'inquiry_followups',
+  {
+    id: idColumn(),
+    tenantId: tenantId(),
+    inquiryId: uuid('inquiry_id').notNull(),
+    kind: text('kind').notNull(),
+    outcome: text('outcome').notNull(),
+    nextFollowUpOn: date('next_follow_up_on'),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    foreignKey({
+      name: 'inquiry_followups_inquiry_fk',
+      columns: [t.tenantId, t.inquiryId],
+      foreignColumns: [admissionInquiries.tenantId, admissionInquiries.id],
+    }).onDelete('cascade'),
+    index('inquiry_followups_inquiry_idx').on(t.tenantId, t.inquiryId, t.createdAt),
+    check('inquiry_followups_kind_chk', sql`${t.kind} in ('call', 'visit', 'message', 'note')`),
+    check('inquiry_followups_outcome_chk', sql`char_length(${t.outcome}) between 2 and 1000`),
+  ],
+);

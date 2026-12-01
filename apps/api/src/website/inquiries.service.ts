@@ -24,6 +24,10 @@ const columns = {
   source: i.source,
   status: i.status,
   createdAt: i.createdAt,
+  assignedTo: i.assignedTo,
+  interest: i.interest,
+  nextFollowUpOn: i.nextFollowUpOn,
+  lostReason: i.lostReason,
 };
 
 const encodeCursor = (id: string) => Buffer.from(id).toString('base64url');

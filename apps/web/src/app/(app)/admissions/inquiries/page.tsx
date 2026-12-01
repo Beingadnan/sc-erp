@@ -1,8 +1,11 @@
 'use client';
 
+import Link from 'next/link';
 import { Plus } from 'lucide-react';
+import { INTEREST_LABEL, LOST_REASON_LABEL } from '@school-erp/validation';
+import type { LostReason } from '@school-erp/validation';
 import { useState } from 'react';
-import { patch, post } from '@/lib/api';
+import { post } from '@/lib/api';
 import type { Campus, Inquiry } from '@/lib/api';
 import { blank } from '@/lib/format';
 import { onSubmitForm, useAction, useApi } from '@/lib/use-api';
@@ -112,7 +115,6 @@ export default function InquiriesPage() {
   );
   const campuses = useApi<Campus[]>('/campuses');
   const [adding, setAdding] = useState(false);
-  const change = useAction();
   const manage = can('admissions.manage');
   const campusName = (id: string | null) => campuses.data?.find((c) => c.id === id)?.name;
 
@@ -162,11 +164,6 @@ export default function InquiriesPage() {
           <option value="closed">Closed</option>
         </SelectField>
       </div>
-      {change.error && (
-        <div className="mb-4">
-          <Alert>{change.error.message}</Alert>
-        </div>
-      )}
       {loading && !data ? (
         <Card>
           <Skeleton />
@@ -186,7 +183,12 @@ export default function InquiriesPage() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1 text-sm">
                   <p className="text-base font-medium">
-                    {q.parentName}
+                    <Link
+                      href={`/admissions/inquiries/${q.id}`}
+                      className="text-brand-700 hover:underline"
+                    >
+                      {q.parentName}
+                    </Link>
                     {q.studentName && (
                       <span className="font-normal text-slate-500"> for {q.studentName}</span>
                     )}
@@ -210,6 +212,27 @@ export default function InquiriesPage() {
                       .join(' · ')}
                   </p>
                   {q.message && <p className="whitespace-pre-line text-slate-700">{q.message}</p>}
+                  <p className="flex flex-wrap items-center gap-2 pt-1">
+                    {q.status !== 'closed' && (
+                      <Badge
+                        tone={
+                          q.interest === 'hot' ? 'red' : q.interest === 'warm' ? 'amber' : 'neutral'
+                        }
+                      >
+                        {INTEREST_LABEL[q.interest]}
+                      </Badge>
+                    )}
+                    {q.nextFollowUpOn && q.status !== 'closed' && (
+                      <span className="text-xs text-slate-600">
+                        Follow up on {q.nextFollowUpOn}
+                      </span>
+                    )}
+                    {q.lostReason && (
+                      <span className="text-xs text-slate-600">
+                        {LOST_REASON_LABEL[q.lostReason as LostReason]}
+                      </span>
+                    )}
+                  </p>
                 </div>
                 <div className="flex items-center gap-2">
                   {manage && q.status !== 'closed' && (
@@ -221,23 +244,9 @@ export default function InquiriesPage() {
                     </ButtonLink>
                   )}
                   <Badge tone={STATUS_TONE[q.status]}>{q.status}</Badge>
-                  {manage && (
-                    <select
-                      aria-label={`Status of inquiry from ${q.parentName}`}
-                      value={q.status}
-                      onChange={async (e) => {
-                        await change.run(() =>
-                          patch(`/inquiries/${q.id}`, { status: e.target.value }),
-                        );
-                        void reload();
-                      }}
-                      className="ui-control h-8 w-auto"
-                    >
-                      <option value="new">New</option>
-                      <option value="contacted">Contacted</option>
-                      <option value="closed">Closed</option>
-                    </select>
-                  )}
+                  <ButtonLink href={`/admissions/inquiries/${q.id}`} variant="secondary">
+                    Follow up
+                  </ButtonLink>
                 </div>
               </div>
             </Card>

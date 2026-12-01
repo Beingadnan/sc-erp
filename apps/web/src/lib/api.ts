@@ -302,6 +302,10 @@ export interface Inquiry {
   source: 'website' | 'walk_in' | 'phone' | 'referral' | 'other';
   status: 'new' | 'contacted' | 'closed';
   createdAt: string;
+  assignedTo: string | null;
+  interest: 'hot' | 'warm' | 'cold';
+  nextFollowUpOn: string | null;
+  lostReason: string | null;
 }
 
 /* --------------------------------- Phase 4a: students --------------------------------- */

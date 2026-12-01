@@ -379,6 +379,20 @@
       "when": 1796123314332,
       "tag": "0053_front_office_security",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1796124157317,
+      "tag": "0054_crm",
+      "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1796124159371,
+      "tag": "0055_crm_security",
+      "breakpoints": true
     }
   ]
 }

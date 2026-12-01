@@ -462,7 +462,12 @@ export class ApplicationsService {
       if (a.inquiryId) {
         await tx
           .update(schema.admissionInquiries)
-          .set({ status: 'closed', updatedAt: new Date() })
+          .set({
+            status: 'closed',
+            lostReason: 'admitted',
+            nextFollowUpOn: null,
+            updatedAt: new Date(),
+          })
           .where(eq(schema.admissionInquiries.id, a.inquiryId));
       }
       await this.event(

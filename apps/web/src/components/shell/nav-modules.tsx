@@ -168,7 +168,9 @@ export const MODULES: NavModule[] = [
     group: 'students',
     pages: [
       { href: '/admissions/inquiries', label: 'Inquiries', permission: 'admissions.view' },
+      { href: '/admissions/follow-ups', label: 'Follow-ups', permission: 'admissions.view' },
       { href: '/admissions/applications', label: 'Applications', permission: 'admissions.view' },
+      { href: '/admissions/funnel', label: 'Funnel', permission: 'admissions.view' },
     ],
   },
   {

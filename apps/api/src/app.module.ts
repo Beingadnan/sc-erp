@@ -117,6 +117,8 @@ import { PayrollController } from './payroll/payroll.controller.js';
 import { PayrollService } from './payroll/payroll.service.js';
 import { FrontOfficeController } from './front-office/front-office.controller.js';
 import { FrontOfficeService } from './front-office/front-office.service.js';
+import { CrmController } from './admissions/crm.controller.js';
+import { CrmService } from './admissions/crm.service.js';
 import { StaffAttendanceService } from './staff/staff-attendance.service.js';
 import { StaffLeaveService } from './staff/staff-leave.service.js';
 import { StaffTasksService } from './staff/staff-tasks.service.js';
@@ -189,6 +191,7 @@ export class AppModule implements NestModule {
         ExpensesController,
         PayrollController,
         FrontOfficeController,
+        CrmController,
         SchoolDocumentsController,
         PublicVerifyController,
         ExamsController,
@@ -257,6 +260,7 @@ export class AppModule implements NestModule {
         CashService,
         PayrollService,
         FrontOfficeService,
+        CrmService,
         StaffLeaveService,
         StaffTasksService,
         SchoolDocumentsService,
