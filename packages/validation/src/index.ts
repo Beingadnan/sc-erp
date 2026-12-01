@@ -15,3 +15,4 @@ export * from './staff.js';
 export * from './setup.js';
 export * from './classroom.js';
 export * from './exams.js';
+export * from './messaging.js';

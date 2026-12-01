@@ -17,6 +17,8 @@ const commonEnv = {
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   DATABASE_URL_APP: appDatabaseUrl,
   DB_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
+  /** Who sends SMS/WhatsApp/email: `dev` writes them to .dev-mail/messages.log. */
+  MESSAGING_PROVIDER: z.enum(['dev', 'msg91']).default('dev'),
 };
 
 const base64Key32 = z
@@ -77,11 +79,28 @@ export const apiEnvSchema = z
   }));
 export type ApiEnv = z.infer<typeof apiEnvSchema>;
 
-export const workerEnvSchema = z.object({
-  ...commonEnv,
-  REDIS_URL: z.string().url().default('redis://localhost:6379'),
-  WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(50).default(5),
-});
+export const workerEnvSchema = z
+  .object({
+    ...commonEnv,
+    REDIS_URL: z.string().url().default('redis://localhost:6379'),
+    WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(50).default(5),
+    /** MSG91 account auth key (secret). */
+    MSG91_AUTH_KEY: z.string().min(10).optional(),
+    /** WhatsApp Business number connected in MSG91, digits with country code. */
+    MSG91_WHATSAPP_NUMBER: z
+      .string()
+      .regex(/^\d{10,15}$/)
+      .optional(),
+  })
+  .superRefine((env, ctx) => {
+    if (env.MESSAGING_PROVIDER === 'msg91' && !env.MSG91_AUTH_KEY) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['MSG91_AUTH_KEY'],
+        message: 'required when MESSAGING_PROVIDER=msg91',
+      });
+    }
+  });
 export type WorkerEnv = z.infer<typeof workerEnvSchema>;
 
 /** Parses env and throws one readable error listing every problem (never echoes secrets). */

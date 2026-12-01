@@ -14,6 +14,7 @@ import { todayIn } from '../attendance/attendance.service.js';
 import { ensureFeeBooks, newIds, postJournals, reverseJournals } from './ledger.js';
 import type { FeeBooks, SystemAccount } from './ledger.js';
 import { renderReceiptPdf } from './receipt-pdf.js';
+import { NotifyService } from '../messaging/notify.service.js';
 
 const pay = schema.feePayments;
 const alloc = schema.feeAllocations;
@@ -73,6 +74,7 @@ export class PaymentsService {
     @Inject(DB_HANDLE) private readonly handle: DatabaseHandle,
     private readonly audit: AuditService,
     private readonly outbox: OutboxService,
+    private readonly notify: NotifyService,
   ) {}
 
   private ctx(access: TenantAccess) {
@@ -308,6 +310,15 @@ export class PaymentsService {
           mode: input.mode,
         },
       );
+      await this.notify.paymentReceived(
+        tx,
+        { tenantId: access.tenantId, requestId: access.requestId, userId: access.userId },
+        {
+          studentId: input.studentId,
+          amount: input.amount,
+          receiptNumber: receiptNumber!,
+        },
+      );
       await this.audit.record(tx, access, {
         action: 'fees.payment_received',
         entity: 'fee_payment',
@@ -434,6 +445,15 @@ export class PaymentsService {
         { tenantId: access.tenantId, requestId: access.requestId },
         'fees.cheque_bounced',
         { paymentId: id, studentId: p.studentId, receiptNumber: p.receiptNumber, amount: p.amount },
+      );
+      await this.notify.chequeBounced(
+        tx,
+        { tenantId: access.tenantId, requestId: access.requestId, userId: access.userId },
+        {
+          studentId: p.studentId,
+          amount: p.amount,
+          receiptNumber: p.receiptNumber,
+        },
       );
       await this.audit.record(tx, access, {
         action: 'fees.cheque_bounced',

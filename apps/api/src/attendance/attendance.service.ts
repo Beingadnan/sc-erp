@@ -17,6 +17,7 @@ import { OutboxService } from '../tenancy/outbox.service.js';
 import { assertCampus } from '../academic/campus-check.js';
 import { describeDay, eachDate } from '../academic/working-days.js';
 import type { DayInfo, OffEvent, YearRules } from '../academic/working-days.js';
+import { NotifyService } from '../messaging/notify.service.js';
 
 const sec = schema.sections;
 const gl = schema.gradeLevels;
@@ -110,6 +111,7 @@ export class AttendanceService {
     @Inject(DB_HANDLE) private readonly handle: DatabaseHandle,
     private readonly audit: AuditService,
     private readonly outbox: OutboxService,
+    private readonly notify: NotifyService,
   ) {}
 
   /* ------------------------------------- helpers ------------------------------------- */
@@ -570,6 +572,16 @@ export class AttendanceService {
             period,
           })),
         );
+        // Parents hear about today's absences only; correcting an old register sends nothing.
+        if (newlyAbsent.length && date === todayIn(s.timezone)) {
+          await this.notify.absent(
+            tx,
+            { tenantId: access.tenantId, requestId: access.requestId, userId: access.userId },
+            sectionId,
+            newlyAbsent.map((r) => byEnrollment.get(r.enrollmentId)!.studentId),
+            date,
+          );
+        }
       }
 
       const counts: Record<string, number> = {};
@@ -1239,6 +1251,18 @@ export class AttendanceService {
           )
           .returning({ id: rec.id });
         changed = rows.length;
+      }
+      if (input.status === 'approved' || input.status === 'rejected') {
+        await this.notify.leaveDecided(
+          tx,
+          { tenantId: access.tenantId, requestId: access.requestId, userId: access.userId },
+          {
+            studentId: leave.studentId,
+            from: leave.fromDate,
+            to: leave.toDate,
+            approved: input.status === 'approved',
+          },
+        );
       }
       await this.audit.record(tx, access, {
         action: `attendance.leave_${input.status}`,

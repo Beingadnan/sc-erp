@@ -10,6 +10,7 @@ import { SessionContext } from '@/lib/session';
 import type { SessionValue } from '@/lib/session';
 import { Button, Skeleton } from '@/components/ui';
 import { MODULES, NAV_GROUPS, locate } from '@/components/shell/nav';
+import { NotificationBell } from '@/components/messages/bell';
 import {
   ChevronDown,
   Heart,
@@ -195,6 +196,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 )}
               </Link>
               <div className="flex items-center gap-1">
+                <NotificationBell />
                 {!familyOnly && (
                   <Link
                     href="/dashboard"
@@ -414,7 +416,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 </form>
               )}
 
-              <div className="relative ml-auto">
+              <div className="ml-auto">
+                <NotificationBell />
+              </div>
+              <div className="relative">
                 <button
                   type="button"
                   onClick={() => setMenuOpen((o) => !o)}

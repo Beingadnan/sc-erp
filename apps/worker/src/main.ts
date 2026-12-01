@@ -4,6 +4,8 @@ import { Queue, Worker } from 'bullmq';
 import { assertAppRoleIsSafe, createDatabase } from '@school-erp/db';
 import { parseEnv, workerEnvSchema } from '@school-erp/validation';
 import { JOB_REGISTRY, TENANT_QUEUE } from './jobs/index.js';
+import { deliverQueued, sweepStuckDeliveries } from './messaging/deliver.js';
+import { providerFromEnv } from './messaging/providers.js';
 import { relayOutboxOnce } from './outbox-relay.js';
 import type { EventPublisher } from './outbox-relay.js';
 import { redisConnectionFromUrl } from './redis.js';
@@ -13,6 +15,9 @@ loadDotenv({ path: resolve(import.meta.dirname, '../../../.env'), quiet: true })
 
 export const DOMAIN_EVENTS_QUEUE = 'domain-events';
 const RELAY_INTERVAL_MS = 2_000;
+/** Deliveries still queued this long after creation are picked up by the sweep. */
+const SWEEP_INTERVAL_MS = 60_000;
+const STUCK_AFTER_MINUTES = 5;
 
 const main = async (): Promise<void> => {
   const env = parseEnv(workerEnvSchema, process.env);
@@ -60,9 +65,45 @@ const main = async (): Promise<void> => {
     },
   };
 
-  // Domain-event consumers are registered by later modules (notifications, reports…).
-  // Until then events are acknowledged without action.
-  const eventWorker = new Worker(DOMAIN_EVENTS_QUEUE, async () => undefined, { connection });
+  // Domain-event consumers. Events without a consumer are acknowledged without action.
+  const provider = providerFromEnv(env);
+  const eventWorker = new Worker(
+    DOMAIN_EVENTS_QUEUE,
+    async (job) => {
+      if (job.name !== 'message.queued') return undefined;
+      const data = job.data as {
+        tenantId: string;
+        requestId: string;
+        payload: { messageId?: unknown };
+      };
+      const messageId = data.payload?.messageId;
+      if (typeof messageId !== 'string') return undefined;
+      const r = await deliverQueued(database.db, data.tenantId, provider, {
+        messageId,
+        requestId: data.requestId,
+      });
+      // Temporary failures stay queued; throwing makes BullMQ try again with backoff.
+      if (r.retry) throw new Error(`message ${messageId}: ${r.retry} deliveries to retry`);
+      return r;
+    },
+    { connection, concurrency: 2 },
+  );
+  eventWorker.on('failed', (job, err) =>
+    console.error(`event ${job?.name}#${job?.id} failed: ${err.message}`),
+  );
+
+  let sweeping = false;
+  const sweepTimer = setInterval(() => {
+    if (sweeping) return;
+    sweeping = true;
+    sweepStuckDeliveries(database.db, provider, STUCK_AFTER_MINUTES)
+      .catch((err: unknown) =>
+        console.error(`delivery sweep failed: ${err instanceof Error ? err.message : err}`),
+      )
+      .finally(() => {
+        sweeping = false;
+      });
+  }, SWEEP_INTERVAL_MS);
 
   let relaying = false;
   const timer = setInterval(() => {
@@ -82,11 +123,12 @@ const main = async (): Promise<void> => {
     console.error(`job ${job?.name}#${job?.id} failed: ${err.message}`),
   );
   console.warn(
-    `Worker ready: "${TENANT_QUEUE}" (${JOB_REGISTRY.size} job types), outbox relay every ${RELAY_INTERVAL_MS}ms.`,
+    `Worker ready: "${TENANT_QUEUE}" (${JOB_REGISTRY.size} job types), outbox relay every ${RELAY_INTERVAL_MS}ms, messages via ${provider.name}.`,
   );
 
   const shutdown = async (): Promise<void> => {
     clearInterval(timer);
+    clearInterval(sweepTimer);
     await Promise.all([tenantWorker.close(), eventWorker.close(), events.close()]);
     await database.close();
     process.exit(0);

@@ -56,6 +56,10 @@ import { API_CONFIG } from './config/api-config.js';
 import type { ApiConfig } from './config/api-config.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthController } from './health/health.controller.js';
+import { MessageDispatcher } from './messaging/dispatch.js';
+import { MessagingController, NotificationsController } from './messaging/messaging.controller.js';
+import { MessagingService } from './messaging/messaging.service.js';
+import { NotifyService } from './messaging/notify.service.js';
 import { Public } from './auth/decorators.js';
 import { PlatformController } from './platform/platform.controller.js';
 import { AuditQueryService } from './tenancy/audit-query.service.js';
@@ -159,6 +163,8 @@ export class AppModule implements NestModule {
         DocumentsController,
         LocalFilesController,
         PlatformController,
+        MessagingController,
+        NotificationsController,
       ],
       providers: [
         { provide: API_CONFIG, useValue: config },
@@ -206,6 +212,9 @@ export class AppModule implements NestModule {
         ExamsService,
         NoticesService,
         ImportExportService,
+        MessageDispatcher,
+        NotifyService,
+        MessagingService,
       ],
       exports: [API_CONFIG, MAILER, FILE_STORAGE],
     };

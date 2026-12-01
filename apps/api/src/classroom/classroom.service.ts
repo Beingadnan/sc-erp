@@ -16,6 +16,7 @@ import { AuditService } from '../tenancy/audit.service.js';
 import { FILE_STORAGE, safeFileName, sniffType } from '../storage/file-storage.js';
 import type { FileStorage } from '../storage/file-storage.js';
 import { todayIn } from '../attendance/attendance.service.js';
+import { NotifyService } from '../messaging/notify.service.js';
 
 const ps = schema.periodSlots;
 const te = schema.timetableEntries;
@@ -40,6 +41,7 @@ export class ClassroomService {
     @Inject(DB_HANDLE) private readonly handle: DatabaseHandle,
     @Inject(FILE_STORAGE) private readonly storage: FileStorage,
     private readonly audit: AuditService,
+    private readonly notify: NotifyService,
   ) {}
 
   private async campus(tx: Transaction, campusId: string) {
@@ -527,6 +529,20 @@ export class ClassroomService {
         contentType: type,
         createdBy: access.userId,
       });
+      const [sub] = await tx
+        .select({ name: schema.subjects.name })
+        .from(schema.subjects)
+        .where(eq(schema.subjects.id, input.subjectId));
+      await this.notify.homeworkGiven(
+        tx,
+        { tenantId: access.tenantId, requestId: access.requestId, userId: access.userId },
+        {
+          sectionId: input.sectionId,
+          subject: sub?.name ?? 'a subject',
+          title: input.title,
+          dueOn: input.dueOn ?? null,
+        },
+      );
       return { id, givenOn: check.today };
     });
   }

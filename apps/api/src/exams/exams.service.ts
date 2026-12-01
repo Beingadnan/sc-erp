@@ -18,6 +18,7 @@ import type { TenantAccess } from '../auth/access.js';
 import { AuditService } from '../tenancy/audit.service.js';
 import { assertCampus } from '../academic/campus-check.js';
 import { renderReportCardPdf } from './report-card-pdf.js';
+import { NotifyService } from '../messaging/notify.service.js';
 
 const es = schema.examSettings;
 type RankRule = 'passed_only' | 'everyone';
@@ -78,6 +79,7 @@ export class ExamsService {
   constructor(
     @Inject(DB_HANDLE) private readonly handle: DatabaseHandle,
     private readonly audit: AuditService,
+    private readonly notify: NotifyService,
   ) {}
 
   /* -------------------------------------------- helpers -------------------------------------------- */
@@ -278,6 +280,18 @@ export class ExamsService {
           updatedAt: new Date(),
         })
         .where(eq(schema.exams.id, id));
+      if (status === 'published') {
+        await this.notify.resultsPublished(
+          tx,
+          { tenantId: access.tenantId, requestId: access.requestId, userId: access.userId },
+          {
+            examId: id,
+            name: e.name,
+            campusId: e.campusId,
+            academicYearId: e.academicYearId,
+          },
+        );
+      }
       await this.audit.record(tx, access, {
         action: `exam.${status === 'published' ? 'results_published' : status === 'open' && e.status === 'published' ? 'results_withdrawn' : status}`,
         entity: 'exam',

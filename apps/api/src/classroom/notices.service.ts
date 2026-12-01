@@ -8,6 +8,7 @@ import { DB_HANDLE } from '../database/database.module.js';
 import type { TenantAccess } from '../auth/access.js';
 import { AuditService } from '../tenancy/audit.service.js';
 import { OutboxService } from '../tenancy/outbox.service.js';
+import { NotifyService } from '../messaging/notify.service.js';
 
 const nt = schema.notices;
 type Rows = Array<Record<string, unknown>>;
@@ -22,6 +23,7 @@ export class NoticesService {
     @Inject(DB_HANDLE) private readonly handle: DatabaseHandle,
     private readonly audit: AuditService,
     private readonly outbox: OutboxService,
+    private readonly notify: NotifyService,
   ) {}
 
   private can(access: TenantAccess, campusId: string | null) {
@@ -94,6 +96,18 @@ export class NoticesService {
           {
             noticeId: id,
             audience: n.audience,
+          },
+        );
+        await this.notify.noticePublished(
+          tx,
+          { tenantId: access.tenantId, requestId: access.requestId, userId: access.userId },
+          {
+            campusId: n.campusId,
+            title: n.title,
+            body: n.body,
+            audience: n.audience,
+            gradeLevelIds: n.gradeLevelIds,
+            sectionIds: n.sectionIds,
           },
         );
       }

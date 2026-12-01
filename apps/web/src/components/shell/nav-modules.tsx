@@ -8,6 +8,7 @@ import {
   House,
   IndianRupee,
   Megaphone,
+  MessageSquare,
   School,
   Settings,
   UserPlus,
@@ -197,6 +198,34 @@ export const MODULES: NavModule[] = [
     icon: Megaphone,
     group: 'school',
     pages: [{ href: '/notices', label: 'Notices', permission: 'notices.manage' }],
+  },
+  {
+    key: 'messages',
+    label: 'Messages',
+    icon: MessageSquare,
+    group: 'school',
+    pages: [
+      { href: '/messages/new', label: 'Compose', permission: 'messages.send' },
+      { href: '/messages', label: 'Sent', permission: 'messages.send' },
+      {
+        href: '/messages/automatic',
+        label: 'Automatic messages',
+        permission: ['messages.send', 'messages.configure'],
+        setup: true,
+      },
+      {
+        href: '/messages/templates',
+        label: 'Templates',
+        permission: ['messages.send', 'messages.configure'],
+        setup: true,
+      },
+      {
+        href: '/messages/settings',
+        label: 'Messaging settings',
+        permission: ['messages.send', 'messages.configure'],
+        setup: true,
+      },
+    ],
   },
   {
     key: 'website',
