@@ -85,6 +85,7 @@
   --header-h: 72px;
   --color-scrim: oklch(14% 0.025 252 / 0.92);
   --shadow-photo: 0 30px 80px oklch(10% 0.02 252 / 0.45);
+  --shadow-header: 0 1px 0 oklch(88% 0.012 252), 0 8px 24px oklch(23% 0.035 252 / 0.06);
   --shadow-lift: 0 18px 40px oklch(23% 0.035 252 / 0.12);
   --tracking-display: -0.035em;
 }

@@ -14,32 +14,57 @@ export default function Home() {
       <LifeFan />
 
       {/* ---------------------------------------------------------------- principal */}
-      <section className="band band-navy" aria-labelledby="pr-h">
-        <div className="container principal">
-          <Pic
-            photo={PEOPLE.principal.photo}
-            sizes="(max-width: 48rem) 60vw, 304px"
-            className="principal-photo"
-          />
-          <div>
-            <h2 id="pr-h" className="sec-h">
+      <section className="band spot-band" aria-labelledby="pr-h">
+        <div className="container">
+          <figure className="spot">
+            <h2 id="pr-h" className="spot-h">
               From the Principal
             </h2>
-            <blockquote className="quote">
+            <svg className="spot-mark" viewBox="0 0 40 32" aria-hidden>
+              <path d="M0 32V19C0 8 6 2 16 0l2 5c-6 2-9 6-9 11h8v16H0Zm22 0V19c0-11 6-17 16-19l2 5c-6 2-9 6-9 11h8v16H22Z" />
+            </svg>
+            <blockquote className="spot-quote">
               <p>{PEOPLE.principal.message[0]}</p>
             </blockquote>
-            <p className="sig">
-              {PEOPLE.principal.name}, {PEOPLE.principal.qual}
-            </p>
-            <Link className="link-on-dark" href="/about#leaders">
-              Read the full message
-            </Link>
-          </div>
+            <figcaption className="spot-foot">
+              <div className="spot-who">
+                <img
+                  src={`${PEOPLE.principal.photo.src}-${PEOPLE.principal.photo.widths[0]}.webp`}
+                  alt={PEOPLE.principal.photo.alt}
+                  width={72}
+                  height={72}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <p>
+                  <b>{PEOPLE.principal.name}</b>
+                  <span>Principal, {PEOPLE.principal.qual}</span>
+                  <Link href="/about">Read the full message</Link>
+                </p>
+              </div>
+              <dl className="spot-figs">
+                <div>
+                  <dt>Teachers</dt>
+                  <dd className="num">{PEOPLE.staff.total}</dd>
+                </div>
+                <div>
+                  <dt>Classrooms</dt>
+                  <dd className="num">25</dd>
+                </div>
+                <div>
+                  <dt>Campus</dt>
+                  <dd className="num">
+                    12,342<small> m²</small>
+                  </dd>
+                </div>
+              </dl>
+            </figcaption>
+          </figure>
         </div>
       </section>
 
       {/* ---------------------------------------------------------------- classes */}
-      <section className="band container" aria-labelledby="cl-h">
+      <section className="band container ladder-sec" aria-labelledby="cl-h">
         <div className="sec-top">
           <h2 id="cl-h" className="sec-h">
             Four stages, one school.
@@ -48,15 +73,21 @@ export default function Home() {
             Academics, rules and uniform
           </Link>
         </div>
-        <ol className="stages">
+        <ol className="ladder">
           {STAGES.map((s) => (
             <li key={s.name}>
+              <p className="ladder-classes">{s.classes}</p>
               <h3>{s.name}</h3>
-              <p className="stage-c">{s.classes}</p>
               <p>{s.text}</p>
             </li>
           ))}
         </ol>
+        <div className="ladder-cta">
+          <Link className="btn btn-accent" href="/admissions#enquire">
+            Enquire about a class
+          </Link>
+          <p>Admissions are open from LKG to Class IX.</p>
+        </div>
       </section>
 
       {/* ---------------------------------------------------------------- campus */}

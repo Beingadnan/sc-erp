@@ -9,6 +9,15 @@ import { ERP_LOGIN_URL, NAV, SCHOOL } from '@/content';
 export function SiteHeader() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
+  // On the home page the header starts transparent over the hero photo and turns white on scroll.
+  const [atTop, setAtTop] = useState(true);
+  useEffect(() => {
+    const onScroll = () => setAtTop(window.scrollY < 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  const over = path === '/' && atTop && !open;
   const toggle = useRef<HTMLButtonElement>(null);
 
   // Close the phone menu after navigating, and on Escape.
@@ -28,7 +37,7 @@ export function SiteHeader() {
   const isHere = (href: string) => path === href || path.startsWith(`${href}/`);
 
   return (
-    <header className="hdr">
+    <header className={over ? 'hdr is-over' : 'hdr'}>
       <div className="container hdr-row">
         <Link href="/" className="brand" aria-label={`${SCHOOL.name}, home`}>
           <img src={SCHOOL.emblem} alt="" width={36} height={34} />

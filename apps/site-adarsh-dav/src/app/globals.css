@@ -111,9 +111,20 @@ h3 {
   position: sticky;
   top: 0;
   z-index: var(--z-sticky-nav);
-  background: color-mix(in oklab, var(--color-paper) 94%, transparent);
-  backdrop-filter: blur(10px);
-  border-bottom: var(--rule-hair) solid var(--color-rule);
+  background: color-mix(in oklab, var(--color-paper) 96%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-header);
+  transition:
+    background-color var(--dur-short) var(--ease-out),
+    box-shadow var(--dur-short) var(--ease-out);
+}
+/* Home page, scrolled to the top: the header sits on the hero photo. */
+.hdr.is-over {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
 }
 .hdr-row {
   display: flex;
@@ -123,10 +134,10 @@ h3 {
 }
 .brand {
   display: flex;
+  flex: 1 1 0;
   align-items: center;
   gap: var(--space-sm);
   text-decoration: none;
-  margin-right: auto;
   min-height: 44px;
 }
 .brand-name {
@@ -147,32 +158,51 @@ h3 {
 }
 .hdr-nav {
   display: flex;
-  gap: var(--space-2xs);
+  gap: var(--space-3xs);
+  padding: var(--space-2xs);
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  box-shadow: var(--shadow-lift);
 }
 .hdr-nav a,
 .hdr-login {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 var(--space-sm);
+  padding: 0 var(--space-md);
   border-radius: var(--radius-pill);
   text-decoration: none;
   font-weight: 500;
-  color: var(--color-ink-2);
-  transition: background-color var(--dur-micro) var(--ease-out);
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out);
 }
-.hdr-nav a:hover,
+.hdr-nav a {
+  color: var(--color-glass-ink-2);
+}
+.hdr-nav a:hover {
+  background: color-mix(in oklab, var(--color-white-ink) 12%, transparent);
+  color: var(--color-white-ink);
+}
+.hdr-nav a:focus-visible {
+  outline-color: var(--color-focus-on-dark);
+}
+.hdr-nav a[aria-current='page'] {
+  background: var(--color-white-ink);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.hdr-login {
+  color: var(--color-ink-2);
+}
 .hdr-login:hover {
   background: var(--color-paper-2);
   color: var(--color-ink);
 }
-.hdr-nav a[aria-current='page'] {
-  color: var(--color-ink);
-  background: var(--color-paper-2);
-  font-weight: 600;
-}
 .hdr-actions {
   display: flex;
+  flex: 1 1 0;
+  justify-content: flex-end;
   align-items: center;
   gap: var(--space-xs);
 }
@@ -225,6 +255,8 @@ h3 {
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  margin-top: calc(var(--header-h) * -1);
+  padding-top: var(--header-h);
   background: var(--color-cream);
 }
 .fy-bg {
@@ -802,48 +834,123 @@ h3 {
   text-decoration-color: currentColor;
 }
 
-/* ------------------------------------------------------------------ principal */
-.principal {
-  display: grid;
-  grid-template-columns: 304px minmax(0, 1fr);
-  gap: var(--space-2xl);
-  align-items: center;
+/* ------------------------------------------------------------------ principal (after "Single Voice Spotlight") */
+.spot-band {
+  background: var(--color-paper-2);
 }
-.principal-photo {
-  width: 100%;
+.spot {
+  position: relative;
+  max-width: 1080px;
+  margin-inline: auto;
+  padding: var(--space-2xl) var(--space-2xl) var(--space-xl);
   border-radius: var(--radius-photo);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
 }
-.principal .sec-h {
-  font-size: var(--text-xl);
-  color: var(--color-on-navy-2);
+.spot::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: var(--space-2xl);
+  width: 4px;
+  height: 72px;
+  border-radius: 0 4px 4px 0;
+  background: var(--color-accent);
+}
+.spot-h {
+  font-family: var(--font-body);
+  font-size: var(--text-md);
   font-weight: 600;
+  letter-spacing: 0;
+  color: var(--color-navy);
 }
-.quote {
+.spot-mark {
+  width: 40px;
+  height: 32px;
+  margin-top: var(--space-md);
+  fill: var(--color-accent);
+}
+.spot-quote {
   margin: var(--space-md) 0 0;
 }
-.quote p {
+.spot-quote p {
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+  font-size: clamp(1.5rem, 2.6vw, 2.375rem);
   font-weight: 600;
-  line-height: 1.18;
+  line-height: 1.25;
   letter-spacing: -0.025em;
-  max-width: 30ch;
+  max-width: 34ch;
 }
-.sig {
-  margin-top: var(--space-lg);
-  font-weight: 600;
+.spot-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xl);
+  flex-wrap: wrap;
+  margin-top: var(--space-xl);
+  padding-top: var(--space-lg);
+  border-top: var(--rule-hair) solid var(--color-rule);
 }
-.link-on-dark {
+.spot-who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+.spot-who img {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-pill);
+  object-fit: cover;
+  object-position: 50% 25%;
+}
+.spot-who p {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+}
+.spot-who b {
+  font-weight: 700;
+}
+.spot-who span {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+.spot-who a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  margin-top: var(--space-xs);
-  color: var(--color-accent);
+  font-size: var(--text-sm);
   font-weight: 600;
+  text-decoration-color: var(--color-accent);
   text-decoration-thickness: 2px;
 }
-.link-on-dark:hover {
-  color: var(--color-on-navy);
+.spot-figs {
+  display: flex;
+  gap: var(--space-xl);
+  margin: 0;
+}
+.spot-figs div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  text-align: center;
+}
+.spot-figs dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+.spot-figs dd small {
+  font-size: 0.55em;
+  letter-spacing: 0;
+}
+.spot-figs dt {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
 }
 
 /* ------------------------------------------------------------------ stages */
@@ -875,6 +982,93 @@ h3 {
 }
 .stages-big h3 {
   font-size: var(--text-2xl);
+}
+
+/* ------------------------------------------------------------------ home: four stages as a staircase */
+.ladder-sec .sec-top {
+  margin-bottom: var(--space-2xl);
+}
+.ladder {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: stage;
+}
+.ladder li {
+  counter-increment: stage;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: var(--h);
+  padding: var(--space-lg);
+  border-radius: 28px;
+  background: var(--bg);
+  box-shadow: var(--shadow-lift);
+  transition: translate var(--dur-short) var(--ease-out);
+}
+.ladder li:hover {
+  translate: 0 -6px;
+}
+.ladder li:nth-child(1) {
+  --bg: var(--color-peach);
+  --h: 260px;
+}
+.ladder li:nth-child(2) {
+  --bg: var(--color-mint);
+  --h: 320px;
+}
+.ladder li:nth-child(3) {
+  --bg: var(--color-sky-card);
+  --h: 380px;
+}
+.ladder li:nth-child(4) {
+  --bg: var(--color-accent);
+  --h: 440px;
+}
+.ladder li::before {
+  content: counter(stage, decimal-leading-zero);
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-white-ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+.ladder-classes {
+  margin-top: auto;
+  padding-top: var(--space-lg);
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.ladder h3 {
+  margin-top: var(--space-sm);
+  font-size: var(--text-xl);
+  font-weight: 700;
+}
+.ladder li > p:last-child {
+  margin-top: var(--space-2xs);
+  color: var(--color-ink-2);
+}
+.ladder-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+  margin-top: var(--space-xl);
+}
+.ladder-cta p {
+  color: var(--color-ink-2);
 }
 
 /* ------------------------------------------------------------------ places (home campus) */
@@ -1901,6 +2095,13 @@ h3 {
 }
 
 @media (max-width: 62rem) {
+  .brand {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .hdr-actions {
+    flex: none;
+  }
   .fy::before {
     background: linear-gradient(
       to bottom,
@@ -2001,9 +2202,14 @@ h3 {
   .stages {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .principal {
-    grid-template-columns: 200px minmax(0, 1fr);
-    gap: var(--space-xl);
+  .ladder {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ladder li {
+    min-height: 260px;
+  }
+  .spot {
+    padding: var(--space-xl) var(--space-lg) var(--space-lg);
   }
   .admit,
   .visit,
@@ -2102,11 +2308,10 @@ h3 {
   .fy-stats div {
     padding: 0 var(--space-xs);
   }
-  .principal {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .principal-photo {
-    width: 180px;
+  .spot-figs {
+    width: 100%;
+    justify-content: space-between;
+    gap: var(--space-md);
   }
   .phone-bar {
     position: fixed;
@@ -2125,6 +2330,15 @@ h3 {
 }
 
 @media (max-width: 40rem) {
+  .ladder {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ladder li {
+    min-height: 0;
+  }
+  .ladder-classes {
+    padding-top: var(--space-md);
+  }
   .stage-grid {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'head' 'frame' 'faces' 'words' 'bar';
