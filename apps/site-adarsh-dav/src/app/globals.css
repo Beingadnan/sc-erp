@@ -1771,15 +1771,48 @@ h3 {
 }
 
 /* ------------------------------------------------------------------ academics page */
-.ac-head-in {
-  padding-block: var(--space-3xl) var(--space-2xl);
+.ac-head {
+  background: var(--color-cream);
 }
-.ac-head .adm-h {
-  max-width: 14ch;
-  font-size: clamp(2.5rem, 5vw, 4.25rem);
+.ac-head-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: var(--space-2xl);
+  align-items: center;
+  padding-block: var(--space-2xl);
+}
+.ac-h {
+  font-size: clamp(2.25rem, 3.8vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  max-width: 15ch;
 }
 .ac-facts {
   margin-top: var(--space-xl);
+}
+.ac-photo {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 28px;
+  box-shadow: var(--shadow-lift);
+  transform: rotate(1.5deg);
+}
+.ac-photo img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.ac-photo figcaption {
+  position: absolute;
+  left: var(--space-md);
+  bottom: var(--space-md);
+  padding: var(--space-2xs) var(--space-md);
+  border-radius: var(--radius-pill);
+  background: var(--color-card);
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
 .rule-cards {
   display: grid;
@@ -2290,7 +2323,11 @@ h3 {
     grid-template-columns: minmax(0, 1fr);
   }
   .ac-head-in {
-    padding-block: var(--space-2xl) var(--space-xl);
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: var(--space-xl);
+  }
+  .ac-photo {
+    transform: none;
   }
   .adm-grid {
     grid-template-columns: minmax(0, 1fr);

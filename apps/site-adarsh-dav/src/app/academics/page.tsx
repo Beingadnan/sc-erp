@@ -52,39 +52,43 @@ export default function Academics() {
   const bg = PHOTOS.assembly;
   return (
     <>
-      <section className="adm ac-head" aria-labelledby="ac-h">
-        <img
-          className="adm-bg"
-          src={`${bg.src}-${Math.max(...bg.widths)}.webp`}
-          srcSet={bg.widths.map((w) => `${bg.src}-${w}.webp ${w}w`).join(', ')}
-          sizes="100vw"
-          width={bg.w}
-          height={bg.h}
-          alt=""
-          fetchPriority="high"
-        />
+      <section className="ac-head" aria-labelledby="ac-h">
         <div className="container ac-head-in">
-          <h1 id="ac-h" className="adm-h">
-            LKG to Class&nbsp;X, on the CBSE curriculum.
-          </h1>
-          <p className="adm-lead">
-            Affiliated to the Central Board of Secondary Education, from the first day of LKG to the
-            Class X board examination.
-          </p>
-          <dl className="fy-stats ac-facts">
-            <div>
-              <dt>CBSE affiliation</dt>
-              <dd className="num">{SCHOOL.affiliationNo}</dd>
-            </div>
-            <div>
-              <dt>School code</dt>
-              <dd className="num">{SCHOOL.schoolCode}</dd>
-            </div>
-            <div>
-              <dt>Teachers</dt>
-              <dd className="num">{PEOPLE.staff.total}</dd>
-            </div>
-          </dl>
+          <div>
+            <h1 id="ac-h" className="ac-h">
+              LKG to Class&nbsp;X, on the CBSE curriculum.
+            </h1>
+            <p className="adm-lead">
+              Affiliated to the Central Board of Secondary Education, from the first day of LKG to
+              the Class X board examination.
+            </p>
+            <dl className="fy-stats ac-facts">
+              <div>
+                <dt>CBSE affiliation</dt>
+                <dd className="num">{SCHOOL.affiliationNo}</dd>
+              </div>
+              <div>
+                <dt>School code</dt>
+                <dd className="num">{SCHOOL.schoolCode}</dd>
+              </div>
+              <div>
+                <dt>Teachers</dt>
+                <dd className="num">{PEOPLE.staff.total}</dd>
+              </div>
+            </dl>
+          </div>
+          <figure className="ac-photo">
+            <img
+              src={`${bg.src}-${Math.max(...bg.widths)}.webp`}
+              srcSet={bg.widths.map((w) => `${bg.src}-${w}.webp ${w}w`).join(', ')}
+              sizes="(max-width: 62rem) 92vw, 50vw"
+              width={bg.w}
+              height={bg.h}
+              alt={bg.alt}
+              fetchPriority="high"
+            />
+            <figcaption>Morning prayer on the school ground</figcaption>
+          </figure>
         </div>
       </section>
 
