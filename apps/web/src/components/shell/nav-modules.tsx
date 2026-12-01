@@ -189,7 +189,8 @@ export const MODULES: NavModule[] = [
     group: 'teaching',
     pages: [
       { href: '/exams', label: 'Exams', permission: ['exams.manage', 'academic.view'] },
-      { href: '/marks', label: 'My marks entry', permission: 'attendance.mark' },
+      // The exam office opens a class's marks sheet from the exam page to enter or correct marks.
+      { href: '/marks', label: 'My marks entry', permission: ['attendance.mark', 'exams.manage'] },
       { href: '/exams/settings', label: 'Exam rules', permission: 'exams.manage', setup: true },
     ],
   },

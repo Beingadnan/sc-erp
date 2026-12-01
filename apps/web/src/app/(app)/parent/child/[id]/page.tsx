@@ -601,6 +601,19 @@ function Results({ id }: { id: string }) {
               Needs to improve in {e.failedIn.join(', ')}.
             </p>
           )}
+          {e.coScholastic?.length > 0 && (
+            <div className="mt-3">
+              <h3 className="text-sm font-medium text-slate-700">Co-scholastic (A to E)</h3>
+              <ul className="mt-1 grid gap-x-6 text-sm sm:grid-cols-2">
+                {e.coScholastic.map((c) => (
+                  <li key={c.area} className="flex justify-between border-b border-slate-100 py-1">
+                    <span className="text-slate-600">{c.area}</span>
+                    <span className="font-medium">{c.grade ?? '-'}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {e.remark && (
             <p className="mt-2 rounded-lg bg-slate-50 p-3 text-sm italic text-slate-700">
               Class teacher: {e.remark}

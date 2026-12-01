@@ -1,15 +1,16 @@
 'use client';
 
 import Link from 'next/link';
-import { use, useState } from 'react';
+import { Fragment, use, useState } from 'react';
 import { del, post, put } from '@/lib/api';
 import type { ExamDetail } from '@/lib/api';
 import { formatDate } from '@/lib/format';
 import { useAction, useApi } from '@/lib/use-api';
-import { EXAM_STATUS } from '@/components/exams/labels';
+import { EXAM_KIND, EXAM_STATUS, partKey } from '@/components/exams/labels';
+import { ExamOverview } from '@/components/exams/overview';
 import { Alert, Badge, Button, Card, PageHeader, Skeleton } from '@/components/ui';
 
-type Tab = 'datesheet' | 'marks';
+type Tab = 'datesheet' | 'marks' | 'overview';
 
 export default function ExamPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -39,6 +40,7 @@ export default function ExamPage({ params }: { params: Promise<{ id: string }> }
         description={
           <span className="flex flex-wrap items-center gap-2">
             <Badge tone={EXAM_STATUS[e.status].tone}>{EXAM_STATUS[e.status].label}</Badge>
+            {e.kind !== 'other' && <span>{EXAM_KIND[e.kind]}</span>}
             {e.startsOn && (
               <span>
                 {formatDate(e.startsOn)}
@@ -110,7 +112,8 @@ export default function ExamPage({ params }: { params: Promise<{ id: string }> }
           [
             ['datesheet', 'Date sheet'],
             ['marks', 'Marks & results'],
-          ] as const
+            ...(e.office && e.status !== 'draft' ? ([['overview', 'Overview']] as const) : []),
+          ] as Array<readonly [Tab, string]>
         ).map(([k, label]) => (
           <button
             key={k}
@@ -136,10 +139,13 @@ export default function ExamPage({ params }: { params: Promise<{ id: string }> }
               examId={id}
               cls={c}
               editable={e.canManage && e.status !== 'published'}
+              office={e.office}
               onSaved={() => void exam.reload()}
             />
           ))}
         </div>
+      ) : current === 'overview' ? (
+        <ExamOverview examId={id} />
       ) : (
         <MarksProgress exam={e} />
       )}
@@ -156,17 +162,21 @@ interface Line {
   startsAt: string;
   maxMarks: string;
   passMarks: string;
+  /** Empty: not split. Otherwise the parts, whose maximums add up to the paper's maximum. */
+  parts: Array<{ label: string; max: string }>;
 }
 
 function ClassDateSheet({
   examId,
   cls,
   editable,
+  office,
   onSaved,
 }: {
   examId: string;
   cls: Cls;
   editable: boolean;
+  office: boolean;
   onSaved: () => void;
 }) {
   const fresh = (): Line[] =>
@@ -180,6 +190,7 @@ function ClassDateSheet({
         startsAt: p?.startsAt ?? '',
         maxMarks: String(p?.maxMarks ?? 80),
         passMarks: String(p?.passMarks ?? 27),
+        parts: (p?.components ?? []).map((c) => ({ label: c.label, max: String(c.max) })),
       };
     });
   const [open, setOpen] = useState(false);
@@ -187,6 +198,18 @@ function ClassDateSheet({
   const act = useAction();
   const set = (i: number, patch: Partial<Line>) =>
     setLines((l) => l.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+  /** Changing a part keeps the paper's maximum (and an untouched 33% pass mark) in step. */
+  const setParts = (i: number, parts: Line['parts']) => {
+    const l = lines[i]!;
+    if (!parts.length) return set(i, { parts });
+    const max = String(parts.reduce((n, p) => n + Number(p.max || 0), 0));
+    const auto = String(Math.ceil(Number(l.maxMarks || 0) * 0.33)) === l.passMarks;
+    set(i, {
+      parts,
+      maxMarks: max,
+      ...(auto ? { passMarks: String(Math.ceil(Number(max) * 0.33)) } : {}),
+    });
+  };
 
   const save = async () => {
     const ok = await act.run(() =>
@@ -201,6 +224,11 @@ function ClassDateSheet({
             startsAt: l.startsAt || null,
             maxMarks: Number(l.maxMarks),
             passMarks: Number(l.passMarks),
+            components: l.parts.map((p, i) => ({
+              key: partKey(p.label, i),
+              label: p.label.trim(),
+              max: Number(p.max),
+            })),
           })),
       }),
     );
@@ -220,6 +248,20 @@ function ClassDateSheet({
         <div>
           <h3 className="font-semibold">{cls.name}</h3>
           <p className="text-xs text-slate-500">{summary}</p>
+          {office && cls.papers.length > 0 && cls.sections.length > 0 && !open && (
+            <p className="mt-1 flex flex-wrap gap-x-3 text-sm">
+              <span className="text-slate-500">Admit cards:</span>
+              {cls.sections.map((sec) => (
+                <Link
+                  key={sec.id}
+                  href={`/exams/${examId}/admit-cards/${sec.id}`}
+                  className="font-medium text-brand-700 hover:underline"
+                >
+                  {cls.name} {sec.name}
+                </Link>
+              ))}
+            </p>
+          )}
         </div>
         {editable && !open && (
           <Button
@@ -251,73 +293,176 @@ function ClassDateSheet({
                 <th className="p-1.5">Time</th>
                 <th className="p-1.5">Max marks</th>
                 <th className="p-1.5">Pass marks</th>
+                <th className="p-1.5" />
               </tr>
             </thead>
             <tbody>
               {lines.map((l, i) => (
-                <tr key={l.subjectId} className={l.on ? '' : 'opacity-50'}>
-                  <td className="p-1.5">
-                    <label className="flex items-center gap-2">
+                <Fragment key={l.subjectId}>
+                  <tr className={l.on ? '' : 'opacity-50'}>
+                    <td className="p-1.5">
+                      <label className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={l.on}
+                          onChange={(e) => set(i, { on: e.target.checked })}
+                        />
+                        {l.name}
+                      </label>
+                    </td>
+                    <td className="p-1.5">
                       <input
-                        type="checkbox"
-                        checked={l.on}
-                        onChange={(e) => set(i, { on: e.target.checked })}
+                        type="date"
+                        aria-label={`${l.name} date`}
+                        disabled={!l.on}
+                        value={l.examDate}
+                        onChange={(e) => set(i, { examDate: e.target.value })}
+                        className="h-8 rounded border border-slate-300 px-1.5"
                       />
-                      {l.name}
-                    </label>
-                  </td>
-                  <td className="p-1.5">
-                    <input
-                      type="date"
-                      aria-label={`${l.name} date`}
-                      disabled={!l.on}
-                      value={l.examDate}
-                      onChange={(e) => set(i, { examDate: e.target.value })}
-                      className="h-8 rounded border border-slate-300 px-1.5"
-                    />
-                  </td>
-                  <td className="p-1.5">
-                    <input
-                      type="time"
-                      aria-label={`${l.name} time`}
-                      disabled={!l.on}
-                      value={l.startsAt}
-                      onChange={(e) => set(i, { startsAt: e.target.value })}
-                      className="h-8 rounded border border-slate-300 px-1.5"
-                    />
-                  </td>
-                  <td className="p-1.5">
-                    <input
-                      inputMode="numeric"
-                      aria-label={`${l.name} max marks`}
-                      disabled={!l.on}
-                      value={l.maxMarks}
-                      onChange={(e) => {
-                        const max = e.target.value.replace(/\D/g, '');
-                        // Keep CBSE's 33% pass rule in step unless changed by hand.
-                        const auto =
-                          String(Math.ceil(Number(l.maxMarks || 0) * 0.33)) === l.passMarks;
-                        set(i, {
-                          maxMarks: max,
-                          ...(auto
-                            ? { passMarks: String(Math.ceil(Number(max || 0) * 0.33)) }
-                            : {}),
-                        });
-                      }}
-                      className="h-8 w-20 rounded border border-slate-300 px-2"
-                    />
-                  </td>
-                  <td className="p-1.5">
-                    <input
-                      inputMode="numeric"
-                      aria-label={`${l.name} pass marks`}
-                      disabled={!l.on}
-                      value={l.passMarks}
-                      onChange={(e) => set(i, { passMarks: e.target.value.replace(/\D/g, '') })}
-                      className="h-8 w-20 rounded border border-slate-300 px-2"
-                    />
-                  </td>
-                </tr>
+                    </td>
+                    <td className="p-1.5">
+                      <input
+                        type="time"
+                        aria-label={`${l.name} time`}
+                        disabled={!l.on}
+                        value={l.startsAt}
+                        onChange={(e) => set(i, { startsAt: e.target.value })}
+                        className="h-8 rounded border border-slate-300 px-1.5"
+                      />
+                    </td>
+                    <td className="p-1.5">
+                      <input
+                        inputMode="numeric"
+                        aria-label={`${l.name} max marks`}
+                        disabled={!l.on}
+                        readOnly={l.parts.length > 0}
+                        title={l.parts.length ? 'The total of the parts' : undefined}
+                        value={l.maxMarks}
+                        onChange={(e) => {
+                          const max = e.target.value.replace(/\D/g, '');
+                          // Keep CBSE's 33% pass rule in step unless changed by hand.
+                          const auto =
+                            String(Math.ceil(Number(l.maxMarks || 0) * 0.33)) === l.passMarks;
+                          set(i, {
+                            maxMarks: max,
+                            ...(auto
+                              ? { passMarks: String(Math.ceil(Number(max || 0) * 0.33)) }
+                              : {}),
+                          });
+                        }}
+                        className="h-8 w-20 rounded border border-slate-300 px-2"
+                      />
+                    </td>
+                    <td className="p-1.5">
+                      <input
+                        inputMode="numeric"
+                        aria-label={`${l.name} pass marks`}
+                        disabled={!l.on}
+                        value={l.passMarks}
+                        onChange={(e) => set(i, { passMarks: e.target.value.replace(/\D/g, '') })}
+                        className="h-8 w-20 rounded border border-slate-300 px-2"
+                      />
+                    </td>
+                    <td className="p-1.5">
+                      {l.on && !l.parts.length && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setParts(i, [
+                              {
+                                label: 'Theory',
+                                max: String(Math.round(Number(l.maxMarks || 100) * 0.8)),
+                              },
+                              {
+                                label: 'Internal assessment',
+                                max: String(
+                                  Number(l.maxMarks || 100) -
+                                    Math.round(Number(l.maxMarks || 100) * 0.8),
+                                ),
+                              },
+                            ])
+                          }
+                          className="rounded px-1 text-xs font-medium text-brand-700 hover:underline focus-visible:outline-2 focus-visible:outline-brand-600"
+                        >
+                          Split into parts
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                  {l.on && l.parts.length > 0 && (
+                    <tr>
+                      <td />
+                      <td colSpan={5} className="px-1.5 pb-3">
+                        <div className="flex flex-wrap items-end gap-2 rounded-lg bg-slate-50 p-2">
+                          {l.parts.map((p, k) => (
+                            <div key={k} className="flex items-end gap-1">
+                              <label className="flex flex-col text-xs text-slate-500">
+                                Part
+                                <input
+                                  value={p.label}
+                                  maxLength={30}
+                                  onChange={(e) =>
+                                    setParts(
+                                      i,
+                                      l.parts.map((x, j) =>
+                                        j === k ? { ...x, label: e.target.value } : x,
+                                      ),
+                                    )
+                                  }
+                                  className="h-8 w-40 rounded border border-slate-300 px-2 text-sm text-slate-900"
+                                />
+                              </label>
+                              <label className="flex flex-col text-xs text-slate-500">
+                                Out of
+                                <input
+                                  inputMode="numeric"
+                                  value={p.max}
+                                  onChange={(e) =>
+                                    setParts(
+                                      i,
+                                      l.parts.map((x, j) =>
+                                        j === k
+                                          ? { ...x, max: e.target.value.replace(/\D/g, '') }
+                                          : x,
+                                      ),
+                                    )
+                                  }
+                                  className="h-8 w-16 rounded border border-slate-300 px-2 text-sm text-slate-900"
+                                />
+                              </label>
+                              {l.parts.length > 2 && (
+                                <button
+                                  type="button"
+                                  aria-label={`Remove ${p.label || 'part'}`}
+                                  onClick={() =>
+                                    setParts(
+                                      i,
+                                      l.parts.filter((_, j) => j !== k),
+                                    )
+                                  }
+                                  className="h-8 rounded px-1.5 text-slate-400 hover:text-red-600"
+                                >
+                                  ×
+                                </button>
+                              )}
+                            </div>
+                          ))}
+                          {l.parts.length < 6 && (
+                            <Button
+                              variant="ghost"
+                              onClick={() => setParts(i, [...l.parts, { label: '', max: '10' }])}
+                            >
+                              Add part
+                            </Button>
+                          )}
+                          <Button variant="ghost" onClick={() => setParts(i, [])}>
+                            Don&apos;t split
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
               ))}
             </tbody>
           </table>
@@ -342,8 +487,13 @@ function ClassDateSheet({
                     {p.startsAt ? `, ${p.startsAt}` : ''}
                   </span>
                 </span>
-                <span className="text-xs text-slate-500">
+                <span className="text-right text-xs text-slate-500">
                   {p.maxMarks} marks (pass {p.passMarks})
+                  {p.components.length > 0 && (
+                    <span className="block">
+                      {p.components.map((c) => `${c.label} ${c.max}`).join(' + ')}
+                    </span>
+                  )}
                 </span>
               </li>
             ))}
@@ -432,14 +582,24 @@ function MarksProgress({ exam }: { exam: ExamDetail }) {
                       );
                     })}
                     <td className="p-2 text-right">
-                      {s.canSeeResult && (
-                        <Link
-                          href={`/exams/${exam.id}/results/${s.id}`}
-                          className="text-sm font-medium text-brand-700 hover:underline"
-                        >
-                          Result →
-                        </Link>
-                      )}
+                      <div className="flex flex-col items-end gap-1 text-sm font-medium">
+                        {s.canSeeResult && (
+                          <Link
+                            href={`/exams/${exam.id}/results/${s.id}`}
+                            className="text-brand-700 hover:underline"
+                          >
+                            Result
+                          </Link>
+                        )}
+                        {s.canSeeResult && (
+                          <Link
+                            href={`/exams/${exam.id}/co-scholastic/${s.id}`}
+                            className="text-brand-700 hover:underline"
+                          >
+                            Co-scholastic
+                          </Link>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}

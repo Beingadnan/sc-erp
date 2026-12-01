@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { post } from '@/lib/api';
-import type { ExamListItem } from '@/lib/api';
+import type { ExamKind, ExamListItem } from '@/lib/api';
 import { formatDate } from '@/lib/format';
 import { useAction, useApi } from '@/lib/use-api';
 import { useCampus } from '@/components/academic/campus-picker';
-import { EXAM_STATUS } from '@/components/exams/labels';
+import { EXAM_KIND, EXAM_STATUS, kindFromName } from '@/components/exams/labels';
 import { Alert, Badge, Button, Card, EmptyState, PageHeader, Skeleton } from '@/components/ui';
 
 const SUGGESTED = ['Periodic Test 1', 'Half-yearly', 'Periodic Test 2', 'Annual'];
@@ -18,7 +18,12 @@ export default function ExamsPage() {
     campus ? `/exams?campusId=${campus.id}` : null,
   );
   const act = useAction();
-  const [form, setForm] = useState<{ name: string; startsOn: string; endsOn: string } | null>(null);
+  const [form, setForm] = useState<{
+    name: string;
+    kind: ExamKind;
+    startsOn: string;
+    endsOn: string;
+  } | null>(null);
   const items = list.data?.items ?? [];
 
   const create = async () => {
@@ -27,6 +32,7 @@ export default function ExamsPage() {
       post<{ id: string }>('/exams', {
         campusId: campus.id,
         name: form.name,
+        kind: form.kind,
         startsOn: form.startsOn || null,
         endsOn: form.endsOn || null,
       }),
@@ -40,17 +46,20 @@ export default function ExamsPage() {
         title="Exams"
         description="Make the date sheet, let subject teachers enter marks, then publish results and report cards."
         actions={
-          <div className="flex items-end gap-3">
+          <div className="flex flex-wrap items-end gap-3">
             {picker}
+            <Link
+              href="/exams/final-results"
+              className="inline-flex h-9 items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            >
+              Final results
+            </Link>
             {list.data?.canManage && !form && (
               <Button
-                onClick={() =>
-                  setForm({
-                    name: SUGGESTED.find((s) => !items.some((i) => i.name === s)) ?? '',
-                    startsOn: '',
-                    endsOn: '',
-                  })
-                }
+                onClick={() => {
+                  const name = SUGGESTED.find((s) => !items.some((i) => i.name === s)) ?? '';
+                  setForm({ name, kind: kindFromName(name), startsOn: '', endsOn: '' });
+                }}
               >
                 New exam
               </Button>
@@ -71,7 +80,9 @@ export default function ExamsPage() {
               <input
                 list="exam-names"
                 value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, name: e.target.value, kind: kindFromName(e.target.value) })
+                }
                 className="h-9 w-56 rounded-lg border border-slate-300 px-3 text-sm font-normal"
               />
               <datalist id="exam-names">
@@ -79,6 +90,20 @@ export default function ExamsPage() {
                   <option key={s} value={s} />
                 ))}
               </datalist>
+            </label>
+            <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-800">
+              Kind
+              <select
+                value={form.kind}
+                onChange={(e) => setForm({ ...form, kind: e.target.value as ExamKind })}
+                className="h-9 rounded-lg border border-slate-300 px-2 text-sm font-normal"
+              >
+                {Object.entries(EXAM_KIND).map(([k, label]) => (
+                  <option key={k} value={k}>
+                    {label}
+                  </option>
+                ))}
+              </select>
             </label>
             <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-800">
               From (optional)
@@ -129,6 +154,7 @@ export default function ExamsPage() {
                 <Badge tone={EXAM_STATUS[e.status].tone}>{EXAM_STATUS[e.status].label}</Badge>
               </div>
               <p className="mt-1 text-sm text-slate-500">
+                {e.kind !== 'other' && <>{EXAM_KIND[e.kind]} · </>}
                 {e.startsOn
                   ? `${formatDate(e.startsOn)}${e.endsOn ? ` – ${formatDate(e.endsOn)}` : ''}`
                   : 'Dates not set'}

@@ -24,7 +24,11 @@ export interface ReportCardDetails {
     status: string | null;
     grade: string | null;
     passed: boolean | null;
+    components?: Array<{ key: string; label: string; max: number }>;
+    parts?: Record<string, number> | null;
   }>;
+  /** Co-scholastic areas graded A–E; empty when the school does not grade them. */
+  coScholastic: Array<{ area: string; grade: string | null }>;
   total: number;
   maxTotal: number;
   percent: number | null;
@@ -164,6 +168,23 @@ export async function renderReportCardPdf(r: ReportCardDetails): Promise<Uint8Ar
       font,
       s.passed === false ? RED : MUTED,
     );
+    // A split paper shows its parts under the subject: "Theory 62/80, Internal 18/20".
+    if (s.components?.length && s.status === 'present') {
+      y -= 11;
+      text(
+        s.components
+          .map(
+            (c) =>
+              `${c.label} ${s.parts?.[c.key] === undefined ? '-' : num(s.parts[c.key] ?? 0)}/${c.max}`,
+          )
+          .join(',  '),
+        cols.subject + 8,
+        y,
+        8,
+        font,
+        MUTED,
+      );
+    }
     y -= 6;
     hline(y);
     y -= 14;
@@ -196,6 +217,21 @@ export async function renderReportCardPdf(r: ReportCardDetails): Promise<Uint8Ar
       k === 'Result' && r.failedIn.length ? RED : INK,
     );
     y -= 15;
+  }
+
+  // Co-scholastic areas, two to a row
+  if (r.coScholastic.length) {
+    y -= 6;
+    text('Co-scholastic areas (A-E)', M, y, 9, bold);
+    y -= 15;
+    for (let i = 0; i < r.coScholastic.length; i += 2) {
+      for (const [j, c] of r.coScholastic.slice(i, i + 2).entries()) {
+        const x = j === 0 ? M : W / 2 + 10;
+        text(c.area, x, y, 9, font, MUTED);
+        right(c.grade ?? '-', x + (W / 2 - M - 20), y, 10, bold);
+      }
+      y -= 14;
+    }
   }
 
   // Remark

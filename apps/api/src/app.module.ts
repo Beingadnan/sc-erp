@@ -101,6 +101,8 @@ import { ClassroomController, NoticesController } from './classroom/classroom.co
 import { ClassroomService } from './classroom/classroom.service.js';
 import { ExamsController } from './exams/exams.controller.js';
 import { ExamsService } from './exams/exams.service.js';
+import { ExamExtrasController } from './exams/exam-extras.controller.js';
+import { ExamExtrasService } from './exams/exam-extras.service.js';
 import { NoticesService } from './classroom/notices.service.js';
 import { RolesService } from './tenancy/roles.service.js';
 import {
@@ -163,6 +165,7 @@ export class AppModule implements NestModule {
         SetupImportController,
         OpeningBalancesController,
         ClassroomController,
+        ExamExtrasController,
         ExamsController,
         NoticesController,
         CustomFieldsController,
@@ -222,6 +225,7 @@ export class AppModule implements NestModule {
         OpeningBalancesService,
         ClassroomService,
         ExamsService,
+        ExamExtrasService,
         NoticesService,
         ImportExportService,
         MessageDispatcher,

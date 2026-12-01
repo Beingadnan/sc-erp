@@ -38,6 +38,12 @@ interface Paper {
   maxMarks: number;
   passMarks: number;
   examDate: string | null;
+  components: PaperComponent[];
+}
+interface PaperComponent {
+  key: string;
+  label: string;
+  max: number;
 }
 
 export interface SubjectResult {
@@ -47,6 +53,8 @@ export interface SubjectResult {
   passMarks: number;
   marks: number | null;
   status: MarkStatus | null;
+  components: PaperComponent[];
+  parts: Record<string, number> | null;
   grade: string | null;
   passed: boolean | null;
 }
@@ -84,7 +92,7 @@ export class ExamsService {
 
   /* -------------------------------------------- helpers -------------------------------------------- */
 
-  private async exam(tx: Transaction, id: string): Promise<ExamRow> {
+  async exam(tx: Transaction, id: string): Promise<ExamRow> {
     const [e] = await tx
       .select({
         id: schema.exams.id,
@@ -105,7 +113,7 @@ export class ExamsService {
     }
   }
 
-  private async currentYear(tx: Transaction, campusId: string) {
+  async currentYear(tx: Transaction, campusId: string) {
     const [y] = (
       await tx.execute(sql`
         select id from academic_years where campus_id = ${campusId} and is_current limit 1`)
@@ -115,7 +123,7 @@ export class ExamsService {
   }
 
   /** The section with what this person may do there. */
-  private async section(tx: Transaction, access: TenantAccess, sectionId: string) {
+  async section(tx: Transaction, access: TenantAccess, sectionId: string) {
     const [s] = (
       await tx.execute(sql`
         select s.id, s.name, s.campus_id as "campusId", s.academic_year_id as "academicYearId",
@@ -143,7 +151,7 @@ export class ExamsService {
     return { ...s, office };
   }
 
-  private async bands(tx: Transaction, scaleId: string | null): Promise<GradeBand[]> {
+  async bands(tx: Transaction, scaleId: string | null): Promise<GradeBand[]> {
     if (!scaleId) return CBSE_BANDS;
     const rows = (
       await tx.execute(sql`
@@ -163,7 +171,7 @@ export class ExamsService {
     return (
       await tx.execute(sql`
         select p.id, p.subject_id as "subjectId", sub.name as "subjectName", p.max_marks as "maxMarks",
-          p.pass_marks as "passMarks", p.exam_date::text as "examDate"
+          p.pass_marks as "passMarks", p.exam_date::text as "examDate", p.components
         from exam_papers p join subjects sub on sub.tenant_id = p.tenant_id and sub.id = p.subject_id
         where p.exam_id = ${examId} and p.grade_level_id = ${gradeLevelId}
         order by p.sort_order, sub.name`)
@@ -180,7 +188,7 @@ export class ExamsService {
         const yearId = await this.currentYear(tx, campusId);
         const items = (
           await tx.execute(sql`
-            select e.id, e.name, e.status, e.starts_on::text as "startsOn", e.ends_on::text as "endsOn",
+            select e.id, e.name, e.kind, e.status, e.starts_on::text as "startsOn", e.ends_on::text as "endsOn",
               e.published_at as "publishedAt", t.name as "termName",
               (select count(*)::int from exam_papers p where p.exam_id = e.id) as papers,
               (select count(distinct p.grade_level_id)::int from exam_papers p where p.exam_id = e.id) as classes,
@@ -212,6 +220,7 @@ export class ExamsService {
           academicYearId: yearId,
           termId: input.termId,
           name: input.name,
+          kind: input.kind,
           startsOn: input.startsOn,
           endsOn: input.endsOn,
           createdBy: access.userId,
@@ -334,7 +343,7 @@ export class ExamsService {
         }
         const [meta] = (
           await tx.execute(sql`
-            select e.name, e.status, e.term_id as "termId", e.starts_on::text as "startsOn",
+            select e.name, e.kind, e.status, e.term_id as "termId", e.starts_on::text as "startsOn",
               e.ends_on::text as "endsOn", e.published_at as "publishedAt"
             from exams e where e.id = ${id}`)
         ).rows;
@@ -363,7 +372,7 @@ export class ExamsService {
           await tx.execute(sql`
             select p.id, p.grade_level_id as "gradeLevelId", p.subject_id as "subjectId", sub.name as "subjectName",
               p.exam_date::text as "examDate", to_char(p.starts_at, 'HH24:MI') as "startsAt",
-              p.max_marks as "maxMarks", p.pass_marks as "passMarks"
+              p.max_marks as "maxMarks", p.pass_marks as "passMarks", p.components
             from exam_papers p join subjects sub on sub.tenant_id = p.tenant_id and sub.id = p.subject_id
             where p.exam_id = ${id} order by p.sort_order, sub.name`)
         ).rows as Array<{ id: string; gradeLevelId: string }>;
@@ -440,7 +449,7 @@ export class ExamsService {
 
       const existing = (
         await tx.execute(sql`
-          select p.id, p.subject_id as "subjectId", sub.name as "subjectName",
+          select p.id, p.subject_id as "subjectId", sub.name as "subjectName", p.components,
             (select max(m.marks) from exam_marks m where m.paper_id = p.id) as "topMark",
             (select count(*)::int from exam_marks m where m.paper_id = p.id) as marks
           from exam_papers p join subjects sub on sub.tenant_id = p.tenant_id and sub.id = p.subject_id
@@ -449,6 +458,7 @@ export class ExamsService {
         id: string;
         subjectId: string;
         subjectName: string;
+        components: PaperComponent[];
         topMark: string | null;
         marks: number;
       }>;
@@ -469,12 +479,21 @@ export class ExamsService {
             `${old.subjectName}: a student already has ${Number(old.topMark)} marks, more than ${p.maxMarks}`,
           );
         }
+        // Marks already entered were entered against the old parts, so the split is fixed once
+        // marks exist (the maximum can still go up).
+        if (old && old.marks && !sameSplit(old.components, p.components)) {
+          throw new AppError(
+            'CONFLICT',
+            `${old.subjectName} already has marks; its parts cannot be changed`,
+          );
+        }
         const values = {
           examDate: p.examDate,
           startsAt: p.startsAt,
           maxMarks: p.maxMarks,
           passMarks: p.passMarks,
           sortOrder: i,
+          components: p.components,
         };
         if (old) {
           await tx.update(schema.examPapers).set(values).where(eq(schema.examPapers.id, old.id));
@@ -543,7 +562,7 @@ export class ExamsService {
       await tx.execute(sql`
         select p.id, p.exam_id as "examId", p.subject_id as "subjectId", sub.name as "subjectName",
           p.max_marks as "maxMarks", p.pass_marks as "passMarks", p.exam_date::text as "examDate",
-          e.name as "examName", e.status, e.academic_year_id as "yearId",
+          p.components, e.name as "examName", e.status, e.academic_year_id as "yearId",
           exists (select 1 from teaching_assignments a where a.tenant_id = p.tenant_id and a.section_id = ${sectionId}
                     and a.subject_id = p.subject_id and a.membership_id = ${access.membershipId}) as "isTeacher",
           (select json_build_object('at', x.submitted_at, 'by', u.full_name) from exam_mark_submissions x
@@ -561,6 +580,7 @@ export class ExamsService {
       maxMarks: number;
       passMarks: number;
       examDate: string | null;
+      components: PaperComponent[];
       examName: string;
       status: ExamStatus;
       yearId: string;
@@ -595,7 +615,7 @@ export class ExamsService {
           await tx.execute(sql`
             select en.id as "enrollmentId", en.roll_number as "rollNumber",
               trim(st.first_name || ' ' || st.last_name) as name, st.admission_number as "admissionNumber",
-              m.marks, m.status
+              m.marks, m.status, m.parts
             from student_enrollments en
             join students st on st.tenant_id = en.tenant_id and st.id = en.student_id
             left join exam_marks m on m.tenant_id = en.tenant_id and m.enrollment_id = en.id and m.paper_id = ${paperId}
@@ -610,6 +630,7 @@ export class ExamsService {
             maxMarks: p.maxMarks,
             passMarks: p.passMarks,
             examDate: p.examDate,
+            components: p.components,
           },
           section: { id: s.id, name: s.name, className: s.className },
           submission: p.submission,
@@ -649,9 +670,11 @@ export class ExamsService {
         ).map((r) => r.id),
       );
       let saved = 0;
-      for (const m of input.marks) {
-        if (!roster.has(m.enrollmentId))
+      const split = p.components.length > 0;
+      for (const raw of input.marks) {
+        if (!roster.has(raw.enrollmentId))
           throw new AppError('VALIDATION_FAILED', 'A student is not in this class');
+        const m = split ? splitMarks(raw, p.components) : { ...raw, parts: null };
         if (m.marks !== null && m.marks > p.maxMarks) {
           throw new AppError('VALIDATION_FAILED', `Marks cannot be more than ${p.maxMarks}`, {
             fields: { [m.enrollmentId]: `More than ${p.maxMarks}` },
@@ -664,10 +687,12 @@ export class ExamsService {
           continue;
         }
         await tx.execute(sql`
-          insert into exam_marks (id, tenant_id, paper_id, enrollment_id, marks, status, updated_by)
-          values (${newId()}, ${access.tenantId}, ${paperId}, ${m.enrollmentId}, ${m.marks}, ${m.status}, ${access.userId})
+          insert into exam_marks (id, tenant_id, paper_id, enrollment_id, marks, status, parts, updated_by)
+          values (${newId()}, ${access.tenantId}, ${paperId}, ${m.enrollmentId}, ${m.marks}, ${m.status},
+            ${m.parts === null ? null : JSON.stringify(m.parts)}::jsonb, ${access.userId})
           on conflict (tenant_id, paper_id, enrollment_id) do update
-            set marks = excluded.marks, status = excluded.status, updated_by = excluded.updated_by, updated_at = now()`);
+            set marks = excluded.marks, status = excluded.status, parts = excluded.parts,
+              updated_by = excluded.updated_by, updated_at = now()`);
         saved++;
       }
       void s;
@@ -693,6 +718,23 @@ export class ExamsService {
           'CONFLICT',
           `${missing} student${missing === 1 ? ' has' : 's have'} no marks yet. Mark absent students as Absent.`,
         );
+      }
+      if (p.components.length) {
+        const keys = p.components.map((c) => c.key);
+        const [{ partial }] = (
+          await tx.execute(sql`
+            select count(*)::int as partial from exam_marks m
+            join student_enrollments en on en.tenant_id = m.tenant_id and en.id = m.enrollment_id
+            where m.paper_id = ${paperId} and en.section_id = ${sectionId} and en.status = 'active'
+              and m.status = 'present'
+              and not (coalesce(m.parts, '{}'::jsonb) ?& ${`{${keys.join(',')}}`}::text[])`)
+        ).rows as [{ partial: number }];
+        if (partial) {
+          throw new AppError(
+            'CONFLICT',
+            `${partial} student${partial === 1 ? ' is' : 's are'} missing marks for a part of the paper`,
+          );
+        }
       }
       await tx.insert(schema.examMarkSubmissions).values({
         id: newId(),
@@ -757,11 +799,12 @@ export class ExamsService {
           access.has('exams.manage', campusId) ? 'exams.manage' : 'academic.view',
         );
         const [row] = await tx
-          .select({ rankRule: es.rankRule })
+          .select({ rankRule: es.rankRule, admitCardBlockDues: es.admitCardBlockDues })
           .from(es)
           .where(eq(es.campusId, campusId));
         return {
           rankRule: (row?.rankRule as RankRule | undefined) ?? 'passed_only',
+          admitCardBlockDues: row?.admitCardBlockDues ?? false,
           canManage: access.has('exams.manage', campusId),
         };
       },
@@ -773,24 +816,33 @@ export class ExamsService {
     return withTenant(this.handle.db, access.ctx, async (tx) => {
       await assertCampus(tx, access, campusId, 'exams.manage');
       const [before] = await tx
-        .select({ rankRule: es.rankRule })
+        .select({ rankRule: es.rankRule, admitCardBlockDues: es.admitCardBlockDues })
         .from(es)
         .where(eq(es.campusId, campusId));
+      const block = input.admitCardBlockDues ?? before?.admitCardBlockDues ?? false;
       await tx
         .insert(es)
-        .values({ tenantId: access.tenantId, campusId, rankRule: input.rankRule })
+        .values({
+          tenantId: access.tenantId,
+          campusId,
+          rankRule: input.rankRule,
+          admitCardBlockDues: block,
+        })
         .onConflictDoUpdate({
           target: [es.tenantId, es.campusId],
-          set: { rankRule: input.rankRule, updatedAt: new Date() },
+          set: { rankRule: input.rankRule, admitCardBlockDues: block, updatedAt: new Date() },
         });
       await this.audit.record(tx, access, {
         action: 'exams.settings_updated',
         entity: 'campus',
         entityId: campusId,
         campusId,
-        diff: { rankRule: { from: before?.rankRule ?? 'passed_only', to: input.rankRule } },
+        diff: {
+          rankRule: { from: before?.rankRule ?? 'passed_only', to: input.rankRule },
+          admitCardBlockDues: { from: before?.admitCardBlockDues ?? false, to: block },
+        },
       });
-      return { rankRule: input.rankRule, canManage: true };
+      return { rankRule: input.rankRule, admitCardBlockDues: block, canManage: true };
     });
   }
 
@@ -827,7 +879,7 @@ export class ExamsService {
     }>;
     const marks = (
       await tx.execute(sql`
-        select m.paper_id as "paperId", m.enrollment_id as "enrollmentId", m.marks, m.status
+        select m.paper_id as "paperId", m.enrollment_id as "enrollmentId", m.marks, m.status, m.parts
         from exam_marks m join exam_papers p on p.tenant_id = m.tenant_id and p.id = m.paper_id
         join student_enrollments en on en.tenant_id = m.tenant_id and en.id = m.enrollment_id
         where p.exam_id = ${examId} and en.section_id = ${sectionId}`)
@@ -836,6 +888,7 @@ export class ExamsService {
       enrollmentId: string;
       marks: string | null;
       status: MarkStatus;
+      parts: Record<string, number> | null;
     }>;
     const key = (e: string, p: string) => `${e}:${p}`;
     const byKey = new Map(marks.map((m) => [key(m.enrollmentId, m.paperId), m]));
@@ -866,6 +919,8 @@ export class ExamsService {
           passMarks: p.passMarks,
           marks: value,
           status: m?.status ?? null,
+          components: p.components,
+          parts: m?.parts ?? null,
           grade:
             m && m.status === 'present' ? gradeFor(((value ?? 0) / p.maxMarks) * 100, bands) : null,
           passed,
@@ -1051,8 +1106,24 @@ export class ExamsService {
     );
   }
 
+  /** Co-scholastic grades for a report card; empty when none were given in this exam. */
+  async coScholasticOf(tx: Transaction, examId: string, enrollmentId: string) {
+    const rows = (
+      await tx.execute(sql`
+        select a.name as area, g.grade
+        from exams e
+        join co_scholastic_areas a on a.tenant_id = e.tenant_id and a.campus_id = e.campus_id and a.active
+        left join exam_co_scholastic g on g.tenant_id = a.tenant_id and g.area_id = a.id
+          and g.exam_id = e.id and g.enrollment_id = ${enrollmentId}
+        where e.id = ${examId}
+        order by a.sort_order, a.name`)
+    ).rows as Array<{ area: string; grade: string | null }>;
+    return rows.some((r) => r.grade) ? rows : [];
+  }
+
   private async renderCard(tx: Transaction, examId: string, enrollmentId: string) {
     const { ctx, me, bands, classSize } = await this.reportCard(tx, examId, enrollmentId);
+    const coScholastic = await this.coScholasticOf(tx, examId, enrollmentId);
     const att = ctx.attendance as { present: number; total: number } | null;
     const bytes = await renderReportCardPdf({
       schoolName: ctx.schoolName as string,
@@ -1070,6 +1141,7 @@ export class ExamsService {
       classTeacher: (ctx.classTeacher as string | null) ?? null,
       attendance: att && att.total ? att : null,
       subjects: me.subjects,
+      coScholastic,
       total: me.total,
       maxTotal: me.maxTotal,
       percent: me.percent,
@@ -1112,6 +1184,7 @@ export class ExamsService {
             examName: e.name,
             publishedAt: e.publishedAt,
             subjects: me.subjects.map(({ paperId: _p, ...x }) => x),
+            coScholastic: await this.coScholasticOf(tx, e.id, enrollmentId),
             total: me.total,
             maxTotal: me.maxTotal,
             percent: me.percent,
@@ -1141,4 +1214,43 @@ export class ExamsService {
       { readOnly: true },
     );
   }
+}
+
+const sameSplit = (a: PaperComponent[], b: PaperComponent[]) =>
+  a.length === b.length && a.every((c, i) => c.key === b[i]?.key && c.max === b[i]?.max);
+
+/**
+ * Marks for a split paper: the parts entered so far (each within its part's maximum) and their
+ * sum as the paper's marks. Parts may be entered at different times; handing in needs all of them.
+ */
+function splitMarks(
+  m: MarksEntryInput['marks'][number],
+  components: PaperComponent[],
+): {
+  enrollmentId: string;
+  status: MarkStatus;
+  marks: number | null;
+  parts: Record<string, number> | null;
+} {
+  if (m.status !== 'present' || !m.parts) {
+    return { enrollmentId: m.enrollmentId, status: m.status, marks: null, parts: null };
+  }
+  const parts: Record<string, number> = {};
+  for (const [k, v] of Object.entries(m.parts)) {
+    const c = components.find((x) => x.key === k);
+    if (!c) throw new AppError('VALIDATION_FAILED', `This paper has no part called "${k}"`);
+    if (v > c.max) {
+      throw new AppError('VALIDATION_FAILED', `${c.label} cannot be more than ${c.max}`, {
+        fields: { [m.enrollmentId]: `${c.label}: more than ${c.max}` },
+      });
+    }
+    parts[k] = v;
+  }
+  const keys = Object.keys(parts);
+  return {
+    enrollmentId: m.enrollmentId,
+    status: m.status,
+    marks: keys.length ? keys.reduce((n, k) => n + (parts[k] ?? 0), 0) : null,
+    parts: keys.length ? parts : null,
+  };
 }

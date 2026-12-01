@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { examPapersSchema, gradeFor, marksEntrySchema, rankScores } from './exams.js';
+import {
+  examPapersSchema,
+  finalResultSchema,
+  gradeFor,
+  marksEntrySchema,
+  rankScores,
+  weightedPercent,
+} from './exams.js';
 
 const id = '0190f6a8-0000-7000-8000-000000000001';
 
@@ -50,5 +57,110 @@ describe('exam inputs', () => {
     expect(
       marksEntrySchema.safeParse({ marks: [{ enrollmentId: id, status: 'absent' }] }).success,
     ).toBe(true);
+  });
+});
+
+describe('Phase 15: split papers and final results', () => {
+  const paper = (components: Array<{ key: string; label: string; max: number }>, maxMarks = 100) =>
+    examPapersSchema.safeParse({
+      gradeLevelId: '0190a000-0000-7000-8000-000000000001',
+      papers: [
+        { subjectId: '0190a000-0000-7000-8000-000000000002', maxMarks, passMarks: 33, components },
+      ],
+    });
+
+  it('accepts parts that add up to the maximum and rejects the rest', () => {
+    expect(
+      paper([
+        { key: 'theory', label: 'Theory', max: 80 },
+        { key: 'internal', label: 'Internal', max: 20 },
+      ]).success,
+    ).toBe(true);
+    expect(paper([]).success).toBe(true);
+    expect(
+      paper([
+        { key: 'theory', label: 'Theory', max: 80 },
+        { key: 'internal', label: 'Internal', max: 30 },
+      ]).success,
+    ).toBe(false);
+    expect(paper([{ key: 'theory', label: 'Theory', max: 100 }]).success).toBe(false);
+    expect(
+      paper([
+        { key: 'theory', label: 'Theory', max: 50 },
+        { key: 'theory', label: 'Theory again', max: 50 },
+      ]).success,
+    ).toBe(false);
+    expect(
+      paper([
+        { key: 'Theory!', label: 'Theory', max: 50 },
+        { key: 'lab', label: 'Lab', max: 50 },
+      ]).success,
+    ).toBe(false);
+  });
+
+  it('final result weights add up to 100', () => {
+    const base = {
+      campusId: '0190a000-0000-7000-8000-000000000001',
+      academicYearId: '0190a000-0000-7000-8000-000000000002',
+      name: 'Final result',
+    };
+    const e1 = '0190a000-0000-7000-8000-000000000003';
+    const e2 = '0190a000-0000-7000-8000-000000000004';
+    expect(
+      finalResultSchema.safeParse({
+        ...base,
+        exams: [
+          { examId: e1, weight: 40 },
+          { examId: e2, weight: 60 },
+        ],
+      }).success,
+    ).toBe(true);
+    expect(
+      finalResultSchema.safeParse({
+        ...base,
+        exams: [
+          { examId: e1, weight: 40 },
+          { examId: e2, weight: 50 },
+        ],
+      }).success,
+    ).toBe(false);
+    expect(
+      finalResultSchema.safeParse({
+        ...base,
+        exams: [
+          { examId: e1, weight: 50 },
+          { examId: e1, weight: 50 },
+        ],
+      }).success,
+    ).toBe(false);
+  });
+
+  it('weights the exams a student has results in', () => {
+    expect(
+      weightedPercent([
+        { percent: 86, weight: 40 },
+        { percent: 80, weight: 60 },
+      ]),
+    ).toBe(82.4);
+    expect(
+      weightedPercent([
+        { percent: null, weight: 40 },
+        { percent: 80, weight: 60 },
+      ]),
+    ).toBe(80);
+    expect(weightedPercent([{ percent: null, weight: 100 }])).toBeNull();
+  });
+
+  it('an absent student has no parts', () => {
+    const r = marksEntrySchema.safeParse({
+      marks: [
+        {
+          enrollmentId: '0190a000-0000-7000-8000-000000000001',
+          status: 'absent',
+          parts: { theory: 10 },
+        },
+      ],
+    });
+    expect(r.success).toBe(false);
   });
 });

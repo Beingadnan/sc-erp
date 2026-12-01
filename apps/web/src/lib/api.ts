@@ -1455,10 +1455,17 @@ export interface FeedNotice {
 
 export type ExamStatus = 'draft' | 'open' | 'published';
 export type MarkStatus = 'present' | 'absent' | 'medical' | 'exempt';
+export type ExamKind = 'unit_test' | 'periodic' | 'half_yearly' | 'annual' | 'pre_board' | 'other';
+export interface PaperComponent {
+  key: string;
+  label: string;
+  max: number;
+}
 
 export interface ExamListItem {
   id: string;
   name: string;
+  kind: ExamKind;
   status: ExamStatus;
   startsOn: string | null;
   endsOn: string | null;
@@ -1479,11 +1486,13 @@ export interface ExamPaperRow {
   startsAt: string | null;
   maxMarks: number;
   passMarks: number;
+  components: PaperComponent[];
 }
 
 export interface ExamDetail {
   id: string;
   name: string;
+  kind: ExamKind;
   status: ExamStatus;
   startsOn: string | null;
   endsOn: string | null;
@@ -1532,6 +1541,7 @@ export interface MarksSheet {
     maxMarks: number;
     passMarks: number;
     examDate: string | null;
+    components: PaperComponent[];
   };
   section: { id: string; name: string; className: string };
   submission: { at: string; by: string | null } | null;
@@ -1544,6 +1554,7 @@ export interface MarksSheet {
     admissionNumber: string;
     marks: number | null;
     status: MarkStatus | null;
+    parts: Record<string, number> | null;
   }>;
 }
 
@@ -1553,6 +1564,8 @@ export interface SubjectResult {
   passMarks: number;
   marks: number | null;
   status: MarkStatus | null;
+  components?: PaperComponent[];
+  parts?: Record<string, number> | null;
   grade: string | null;
   passed: boolean | null;
 }
@@ -1596,4 +1609,5 @@ export interface FamilyResult {
   classSize: number;
   failedIn: string[];
   remark: string;
+  coScholastic: Array<{ area: string; grade: string | null }>;
 }
