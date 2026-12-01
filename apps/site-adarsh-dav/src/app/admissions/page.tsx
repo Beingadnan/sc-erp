@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { EnquiryForm } from '@/components/enquiry-form';
-import { PageHead } from '@/components/page-head';
-import { ADMISSION_CLASSES, ADMISSION_STEPS, DISCLOSURE, SCHOOL } from '@/content';
+import { ADMISSION_CLASSES, ADMISSION_STEPS, DISCLOSURE, PHOTOS, SCHOOL } from '@/content';
 
 export const metadata: Metadata = {
   title: 'Admissions',
@@ -10,6 +9,7 @@ export const metadata: Metadata = {
 };
 
 const doc = (label: string) => DISCLOSURE.documents.find(([k]) => k === label)?.[1];
+const tel = (p: string) => `tel:${p.replace(/\s/g, '')}`;
 
 export default async function Admissions({
   searchParams,
@@ -18,22 +18,48 @@ export default async function Admissions({
 }) {
   const sp = await searchParams;
   const asked = typeof sp.class === 'string' ? sp.class : '';
-  // Only a class from our own list is used to fill the form.
+  // Only a class from our own list is used to fill the form or the heading.
   const defaultClass = ADMISSION_CLASSES.includes(asked) ? asked : '';
   const fees = doc('Fee structure');
   const calendar = doc('Annual academic calendar');
+  const bg = PHOTOS.gate;
 
   return (
-    <>
-      <PageHead title="Admissions for LKG to Class IX.">
-        Send an enquiry and the school office will call you back.
-      </PageHead>
+    <section className="adm" aria-labelledby="adm-h">
+      <img
+        className="adm-bg"
+        src={`${bg.src}-${Math.max(...bg.widths)}.webp`}
+        srcSet={bg.widths.map((w) => `${bg.src}-${w}.webp ${w}w`).join(', ')}
+        sizes="100vw"
+        width={bg.w}
+        height={bg.h}
+        alt=""
+        fetchPriority="high"
+      />
+      <div className="container adm-grid">
+        <header className="adm-head">
+          <h1 id="adm-h" className="adm-h">
+            {defaultClass ? (
+              <>
+                Admission enquiry for <span className="adm-class">{defaultClass}</span>.
+              </>
+            ) : (
+              <>Admissions for LKG to Class&nbsp;IX.</>
+            )}
+          </h1>
+          <p className="adm-lead">
+            Send the form and the school office will call you back. Or call{' '}
+            <a href={tel(SCHOOL.phones[0]!)}>{SCHOOL.phones[0]}</a>.
+          </p>
+        </header>
 
-      <section className="band container admissions" aria-labelledby="how-h">
-        <div>
-          <h2 id="how-h" className="sec-h">
-            How to apply
-          </h2>
+        <div id="enquire" className="form-card adm-form">
+          <h2 className="form-h">Admission enquiry</h2>
+          <EnquiryForm defaultClass={defaultClass} />
+        </div>
+
+        <div className="adm-steps">
+          <h2 className="adm-steps-h">How to apply</h2>
           <ol className="steps-list">
             {ADMISSION_STEPS.map(([t, d]) => (
               <li key={t}>
@@ -53,18 +79,14 @@ export default async function Admissions({
             {calendar && (
               <li>
                 <a href={calendar} target="_blank" rel="noopener noreferrer">
-                  Annual academic calendar (PDF)
+                  Academic calendar (PDF)
                 </a>
               </li>
             )}
           </ul>
-          <p className="sec-note">Office hours: {SCHOOL.hours}.</p>
+          <p className="adm-hours">Office hours: {SCHOOL.hours}.</p>
         </div>
-        <div id="enquire" className="form-card">
-          <h2 className="form-h">Admission enquiry</h2>
-          <EnquiryForm defaultClass={defaultClass} />
-        </div>
-      </section>
-    </>
+      </div>
+    </section>
   );
 }
