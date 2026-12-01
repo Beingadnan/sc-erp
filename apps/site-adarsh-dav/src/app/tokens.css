@@ -72,6 +72,10 @@
   --color-peach: oklch(90% 0.06 75);
   --color-mint: oklch(88% 0.04 175);
   --color-sky-card: oklch(87% 0.05 235);
+  --color-sw-white: oklch(98% 0.004 85);
+  --color-sw-brown: oklch(38% 0.07 45);
+  --color-sw-black: oklch(20% 0.01 252);
+  --color-sw-grey: oklch(68% 0.008 252);
   --color-card: oklch(99.7% 0.006 85);
   --font-display: var(--f-display), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--f-body), ui-sans-serif, system-ui, sans-serif;
