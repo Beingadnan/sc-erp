@@ -71,7 +71,7 @@ export default tseslint.config(
     rules: { 'no-console': 'off' },
   },
   {
-    files: ['apps/web/**/*.{ts,tsx}'],
+    files: ['apps/web/**/*.{ts,tsx}', 'apps/site-adarsh-dav/**/*.{ts,tsx}'],
     languageOptions: { globals: { ...globals.browser } },
   },
 );
