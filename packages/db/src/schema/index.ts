@@ -27,3 +27,4 @@ export * from './classroom.js';
 export * from './exams.js';
 export * from './messaging.js';
 export * from './school-documents.js';
+export * from './staff-hr.js';

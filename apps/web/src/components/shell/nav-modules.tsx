@@ -11,6 +11,7 @@ import {
   MessageSquare,
   School,
   Settings,
+  UserCheck,
   UserPlus,
   Users,
 } from 'lucide-react';
@@ -202,6 +203,18 @@ export const MODULES: NavModule[] = [
       // The exam office opens a class's marks sheet from the exam page to enter or correct marks.
       { href: '/marks', label: 'My marks entry', permission: ['attendance.mark', 'exams.manage'] },
       { href: '/exams/settings', label: 'Exam rules', permission: 'exams.manage', setup: true },
+    ],
+  },
+  {
+    key: 'staff',
+    label: 'Staff',
+    icon: UserCheck,
+    group: 'school',
+    pages: [
+      { href: '/staff/me', label: 'My day & leave' },
+      { href: '/staff/tasks', label: 'Tasks' },
+      { href: '/staff/attendance', label: 'Staff attendance', permission: 'staff.attendance' },
+      { href: '/staff/leave', label: 'Staff leave', permission: 'staff.leave' },
     ],
   },
   {

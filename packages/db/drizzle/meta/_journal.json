@@ -323,6 +323,20 @@
       "when": 1796119009158,
       "tag": "0045_documents_security",
       "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1796120236500,
+      "tag": "0046_staff_hr",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1796120238061,
+      "tag": "0047_staff_hr_security",
+      "breakpoints": true
     }
   ]
 }

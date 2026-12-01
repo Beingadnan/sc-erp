@@ -39,6 +39,16 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      // Staff self check-in may check the phone's distance from school (never stored).
+      ...['/check-in', '/staff/me', '/staff/attendance'].map((source) => ({
+        source,
+        headers: [
+          {
+            key: 'Permissions-Policy',
+            value: 'camera=(), microphone=(), geolocation=(self), payment=()',
+          },
+        ],
+      })),
     ];
   },
 };
