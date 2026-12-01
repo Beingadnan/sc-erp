@@ -1489,10 +1489,12 @@ export interface ExamDetail {
   endsOn: string | null;
   publishedAt: string | null;
   canManage: boolean;
+  /** Office staff (exam in-charge or academic admin) see every class. */
+  office: boolean;
   classes: Array<{
     id: string;
     name: string;
-    sections: Array<{ id: string; name: string }>;
+    sections: Array<{ id: string; name: string; canSeeResult: boolean }>;
     subjects: Array<{ id: string; name: string }>;
     papers: ExamPaperRow[];
   }>;
@@ -1503,6 +1505,7 @@ export interface ExamDetail {
     entered: number;
     submitted: boolean;
     teacher: string | null;
+    canEnter: boolean;
   }>;
 }
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { formatDate } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
 import { useCampus } from '@/components/academic/campus-picker';
@@ -64,6 +64,13 @@ export default function FeeReportsPage() {
     campus && (tab !== 'outstanding' || yearId) ? path : null,
   );
   const download = (format: 'csv' | 'xlsx') => `/api/v1${path}&format=${format}`;
+  // With no dates chosen the API reports today; show that period in the date boxes too.
+  const shown = data.data as { from?: string; to?: string } | null;
+  useEffect(() => {
+    if (!shown?.from || !shown.to) return;
+    if (!from) setFrom(shown.from);
+    if (!to) setTo(shown.to);
+  }, [shown?.from, shown?.to, from, to]);
 
   return (
     <>

@@ -53,7 +53,7 @@ export default function LeavePage() {
         description="Leave approved by the class teacher marks the student “leave” in the register, including days already taken."
         actions={picker}
       />
-      <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <Card
           title="Requests"
           actions={

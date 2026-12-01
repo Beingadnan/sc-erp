@@ -202,3 +202,28 @@ export const examRemarks = pgTable(
     check('exam_remarks_len_chk', sql`char_length(${t.remark}) between 1 and 400`),
   ],
 );
+
+/**
+ * Exam rules for a campus. A campus without a row uses the defaults (ranks for students who
+ * passed every subject only). Campuses that existed before Phase 12 were given 'everyone' so
+ * their results did not change.
+ */
+export const examSettings = pgTable(
+  'exam_settings',
+  {
+    tenantId: tenantId(),
+    campusId: uuid('campus_id').notNull(),
+    /** passed_only: students who failed a subject get no rank · everyone: rank all complete results */
+    rankRule: text('rank_rule').notNull().default('passed_only'),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique('exam_settings_campus_uq').on(t.tenantId, t.campusId),
+    foreignKey({
+      name: 'exam_settings_campus_fk',
+      columns: [t.tenantId, t.campusId],
+      foreignColumns: [campuses.tenantId, campuses.id],
+    }).onDelete('cascade'),
+    check('exam_settings_rank_chk', sql`${t.rankRule} in ('passed_only', 'everyone')`),
+  ],
+);

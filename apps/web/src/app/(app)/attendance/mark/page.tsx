@@ -4,7 +4,13 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { put } from '@/lib/api';
-import type { AttendanceCorrection, AttendanceRegister, AttendanceStatus } from '@/lib/api';
+import type {
+  AttendanceCorrection,
+  AttendanceRegister,
+  AttendanceStatus,
+  AttendanceToday,
+} from '@/lib/api';
+import { useSession } from '@/lib/session';
 import { dateTime, formatDate } from '@/lib/format';
 import { useAction, useApi } from '@/lib/use-api';
 import { useCampus } from '@/components/academic/campus-picker';
@@ -22,6 +28,7 @@ import {
   Badge,
   Button,
   Card,
+  EmptyState,
   Field,
   PageHeader,
   SelectField,
@@ -72,12 +79,62 @@ function MarkAttendance() {
 
 function ChooseSection({ date, onPick }: { date: string; onPick: (id: string) => void }) {
   const { campus, picker } = useCampus();
+  const { can } = useSession();
   const [choice, setChoice] = useState<SectionChoice>({
     academicYearId: null,
     gradeLevelId: null,
     sectionId: null,
   });
   const onChoice = useCallback((v: SectionChoice) => setChoice(v), []);
+  // Class teachers (no campus-wide attendance right) only ever mark their own sections:
+  // list those instead of every class of the school.
+  const ownOnly = Boolean(
+    campus && !can('attendance.view', campus.id) && !can('attendance.correct', campus.id),
+  );
+  const mine = useApi<AttendanceToday>(
+    campus && ownOnly ? `/attendance/today?campusId=${campus.id}&date=${date}` : null,
+  );
+  if (ownOnly) {
+    return (
+      <>
+        <PageHeader title="Take attendance" description={`Your classes for ${formatDate(date)}.`} />
+        {picker}
+        {mine.error ? (
+          <Alert>{mine.error.message}</Alert>
+        ) : !mine.data ? (
+          <Skeleton rows={3} />
+        ) : !mine.data.sections.length ? (
+          <EmptyState title="You are not the class teacher of any section">
+            Registers are taken by class teachers. The office sets class teachers in Academics → Who
+            teaches what.
+          </EmptyState>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2">
+            {mine.data.sections.map((x) => (
+              <Card key={x.sectionId}>
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="font-semibold">
+                      {x.className} – {x.sectionName}
+                    </p>
+                    <p className="text-sm text-slate-600">
+                      {x.students} students · {x.marked ? 'register taken' : 'register not taken'}
+                    </p>
+                  </div>
+                  <Button
+                    variant={x.marked ? 'secondary' : 'primary'}
+                    onClick={() => onPick(x.sectionId)}
+                  >
+                    {x.marked ? 'Open register' : 'Take attendance'}
+                  </Button>
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
+      </>
+    );
+  }
   return (
     <>
       <PageHeader
@@ -219,7 +276,11 @@ function Register({
     return (
       <>
         <PageHeader title="Take attendance" />
-        <Alert>{reg.error.message}</Alert>
+        <Alert>
+          {reg.error.status === 404
+            ? 'This register is not one of your classes, or the section no longer exists.'
+            : reg.error.message}
+        </Alert>
         <p className="mt-4 text-sm">
           <Link className="text-brand-700 underline" href="/attendance">
             Back to today’s attendance

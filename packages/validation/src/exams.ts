@@ -36,6 +36,11 @@ export type ExamUpdateInput = z.infer<typeof examUpdateSchema>;
 
 export const examStatusSchema = z.object({ status: z.enum(EXAM_STATUSES) });
 
+/** Exam rules per campus. */
+export const RANK_RULES = ['passed_only', 'everyone'] as const;
+export const examSettingsSchema = z.object({ rankRule: z.enum(RANK_RULES) });
+export type ExamSettingsInput = z.infer<typeof examSettingsSchema>;
+
 /** The whole date sheet for one class in an exam; subjects left out are removed. */
 export const examPapersSchema = z.object({
   gradeLevelId: z.uuid(),

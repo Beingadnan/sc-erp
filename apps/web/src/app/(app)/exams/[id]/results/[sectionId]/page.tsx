@@ -27,7 +27,21 @@ export default function SectionResultsPage({
     }
   }, [d]);
 
-  if (res.error) return <Alert>{res.error.message}</Alert>;
+  if (res.error)
+    return (
+      <>
+        <Alert>
+          {res.error.status === 404 || res.error.status === 403
+            ? 'This class result is for its class teacher and the exam office only.'
+            : res.error.message}
+        </Alert>
+        <p className="mt-4 text-sm">
+          <Link className="text-brand-700 underline" href={`/exams/${id}`}>
+            Back to the exam
+          </Link>
+        </p>
+      </>
+    );
   if (!d) return <Skeleton rows={10} />;
 
   const saveRemarks = async () => {

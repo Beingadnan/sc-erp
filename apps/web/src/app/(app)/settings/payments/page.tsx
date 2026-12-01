@@ -67,7 +67,7 @@ export default function PaymentDetailsPage() {
       {!res.data ? (
         <Skeleton rows={6} />
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
           <Card
             title="Where parents pay"
             description="Changing these details is recorded in the audit log. Double-check the account number and IFSC."

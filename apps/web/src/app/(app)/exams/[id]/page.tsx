@@ -355,7 +355,14 @@ function ClassDateSheet({
 }
 
 function MarksProgress({ exam }: { exam: ExamDetail }) {
-  const classes = exam.classes.filter((c) => c.papers.length && c.sections.length);
+  // Teachers see only the sections they enter marks for or are class teacher of.
+  const visible = (sectionId: string, canSeeResult: boolean) =>
+    exam.office ||
+    canSeeResult ||
+    exam.progress.some((g) => g.sectionId === sectionId && g.canEnter);
+  const classes = exam.classes
+    .map((c) => ({ ...c, sections: c.sections.filter((s) => visible(s.id, s.canSeeResult)) }))
+    .filter((c) => c.papers.length && c.sections.length);
   if (exam.status === 'draft') {
     return (
       <Alert tone="info">
@@ -391,36 +398,48 @@ function MarksProgress({ exam }: { exam: ExamDetail }) {
                       );
                       const done = g?.submitted;
                       const full = g && g.students > 0 && g.entered >= g.students;
+                      const tone = `block rounded-md px-2 py-1 text-xs ${
+                        done
+                          ? 'bg-emerald-50 text-emerald-800'
+                          : full
+                            ? 'bg-sky-50 text-sky-800'
+                            : g?.entered
+                              ? 'bg-amber-50 text-amber-800'
+                              : 'bg-slate-50 text-slate-500'
+                      }`;
+                      const body = (
+                        <>
+                          <span className="font-medium">
+                            {done ? '✓ Handed in' : `${g?.entered ?? 0}/${g?.students ?? 0}`}
+                          </span>
+                          <span className="block truncate">{g?.teacher ?? 'No teacher'}</span>
+                        </>
+                      );
                       return (
                         <td key={p.id} className="p-1.5 align-top">
-                          <Link
-                            href={`/marks/${p.id}/${s.id}`}
-                            title={g?.teacher ?? 'No teacher assigned'}
-                            className={`block rounded-md px-2 py-1 text-xs ${
-                              done
-                                ? 'bg-emerald-50 text-emerald-800'
-                                : full
-                                  ? 'bg-sky-50 text-sky-800'
-                                  : g?.entered
-                                    ? 'bg-amber-50 text-amber-800'
-                                    : 'bg-slate-50 text-slate-500'
-                            }`}
-                          >
-                            <span className="font-medium">
-                              {done ? '✓ Handed in' : `${g?.entered ?? 0}/${g?.students ?? 0}`}
-                            </span>
-                            <span className="block truncate">{g?.teacher ?? 'No teacher'}</span>
-                          </Link>
+                          {g?.canEnter ? (
+                            <Link
+                              href={`/marks/${p.id}/${s.id}`}
+                              title={g.teacher ?? 'No teacher assigned'}
+                              className={tone}
+                            >
+                              {body}
+                            </Link>
+                          ) : (
+                            <span className={tone}>{body}</span>
+                          )}
                         </td>
                       );
                     })}
                     <td className="p-2 text-right">
-                      <Link
-                        href={`/exams/${exam.id}/results/${s.id}`}
-                        className="text-sm font-medium text-brand-700 hover:underline"
-                      >
-                        Result →
-                      </Link>
+                      {s.canSeeResult && (
+                        <Link
+                          href={`/exams/${exam.id}/results/${s.id}`}
+                          className="text-sm font-medium text-brand-700 hover:underline"
+                        >
+                          Result →
+                        </Link>
+                      )}
                     </td>
                   </tr>
                 ))}

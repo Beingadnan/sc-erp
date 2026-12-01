@@ -108,6 +108,13 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (familyOnly && !inFamily) router.replace('/parent');
   }, [familyOnly, inFamily, router]);
+  // Staff without a family login who open the parent app go back to their own Today page.
+  const staffInFamily = Boolean(
+    inFamily && tenant && !tenant.permissions.includes('family.portal'),
+  );
+  useEffect(() => {
+    if (staffInFamily) router.replace('/dashboard');
+  }, [staffInFamily, router]);
 
   if (!value && loadError) {
     return (
@@ -147,7 +154,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
   const activeTenants = value.me.tenants.filter((t) => t.membershipStatus === 'active');
 
-  if (familyOnly && !inFamily) {
+  if ((familyOnly && !inFamily) || staffInFamily) {
     return (
       <div className="mx-auto max-w-5xl p-10">
         <Skeleton rows={6} />
@@ -215,6 +222,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     pages: m.pages.filter((pg) => can(pg.permission)),
   })).filter((m) => m.pages.length);
   const here = locate(pathname);
+  // A page of the menu the user may not open: one clear message instead of a page that
+  // half-loads and then shows the API's refusal under endless placeholders.
+  const blocked = Boolean(here && !can(here.page.permission));
   const current = here ? modules.find((m) => m.key === here.module.key) : undefined;
   const daily = current?.pages.filter((p) => !p.setup) ?? [];
   const setup = current?.pages.filter((p) => p.setup) ?? [];
@@ -532,10 +542,29 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             )}
           </header>
           <main className="mx-auto w-full max-w-7xl flex-1 px-3 py-5 sm:px-6 sm:py-6">
-            {children}
+            {blocked ? <NoAccess /> : children}
           </main>
         </div>
       </div>
     </SessionContext.Provider>
+  );
+}
+
+function NoAccess() {
+  return (
+    <div className="mx-auto max-w-md py-16 text-center" role="alert">
+      <h1 className="text-lg font-semibold text-slate-900">
+        You don&rsquo;t have access to this page
+      </h1>
+      <p className="mt-2 text-sm text-slate-600">
+        Your role does not include it. Ask the school office if you need it.
+      </p>
+      <Link
+        href="/dashboard"
+        className="mt-5 inline-flex h-9 items-center rounded-[4px] bg-brand-600 px-3 text-sm font-medium text-white hover:bg-brand-700"
+      >
+        Go to Today
+      </Link>
+    </div>
   );
 }

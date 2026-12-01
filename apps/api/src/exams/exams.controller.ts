@@ -21,6 +21,7 @@ import {
   examCreateSchema,
   examPapersSchema,
   examRemarkSchema,
+  examSettingsSchema,
   examStatusSchema,
   examUpdateSchema,
   marksEntrySchema,
@@ -53,6 +54,25 @@ export class ExamsController {
     @Body(zod(examCreateSchema)) body: Of<typeof examCreateSchema>,
   ) {
     return this.exams.create(access, body);
+  }
+
+  @Get('settings')
+  @TenantRoute()
+  settings(
+    @CurrentAccess() access: TenantAccess,
+    @Query(zod(campusQuery)) q: Of<typeof campusQuery>,
+  ) {
+    return this.exams.settings(access, q.campusId);
+  }
+
+  @Put('settings')
+  @TenantRoute()
+  putSettings(
+    @CurrentAccess() access: TenantAccess,
+    @Query(zod(campusQuery)) q: Of<typeof campusQuery>,
+    @Body(zod(examSettingsSchema)) body: Of<typeof examSettingsSchema>,
+  ) {
+    return this.exams.putSettings(access, q.campusId, body);
   }
 
   @Get('marks/mine')

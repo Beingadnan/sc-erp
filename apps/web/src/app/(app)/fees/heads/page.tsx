@@ -41,7 +41,7 @@ export default function FeeHeadsPage() {
         title="Fee heads"
         description="The kinds of fees the school charges (tuition, transport…). Shared by all campuses; each has its own income account."
       />
-      <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <Card>
           {heads.error && <Alert>{heads.error.message}</Alert>}
           {!heads.data ? (

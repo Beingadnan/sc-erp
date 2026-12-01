@@ -349,7 +349,8 @@ describe('Phase 11: exams and results (e2e)', () => {
       total: 95,
       percent: 36.54,
       grade: 'D',
-      rank: 3,
+      // Phase 12: by default a student who failed a subject is not ranked.
+      rank: null,
       failedIn: ['Mathematics'],
     });
     // Chetan: absent in Hindi counts as 0 of 80 and a fail.
@@ -358,7 +359,7 @@ describe('Phase 11: exams and results (e2e)', () => {
       maxTotal: 260,
       percent: 44.62,
       grade: 'C2',
-      rank: 2,
+      rank: null,
       failedIn: ['Hindi'],
     });
     expect(chetan.subjects[0]).toMatchObject({ status: 'absent', marks: null, grade: null });
@@ -370,6 +371,60 @@ describe('Phase 11: exams and results (e2e)', () => {
     expect(
       (await t.hindi!.put(`/exams/${examId}/sections/${secA}/remarks`, { remarks: [] })).status,
     ).toBe(403);
+  });
+
+  it('Phase 12: the campus rank rule decides whether failed students are ranked', async () => {
+    const q = `?campusId=${A.campusId}`;
+    expect((await A.browser.get(`/exams/settings${q}`)).body).toMatchObject({
+      rankRule: 'passed_only',
+      canManage: true,
+    });
+    // Teachers can read the rule but not change it; school B cannot see school A's campus.
+    expect((await t.english!.get(`/exams/settings${q}`)).body.canManage).toBe(false);
+    expect((await t.english!.put(`/exams/settings${q}`, { rankRule: 'everyone' })).status).toBe(
+      404,
+    );
+    expect((await B.browser.get(`/exams/settings${q}`)).status).toBe(404);
+    expect((await A.browser.put(`/exams/settings${q}`, { rankRule: 'nobody' })).status).toBe(422);
+
+    expect((await A.browser.put(`/exams/settings${q}`, { rankRule: 'everyone' })).status).toBe(200);
+    let r = await t.english!.get(`/exams/${examId}/sections/${secA}/results`);
+    expect(r.body.results.map((x: Row) => x.rank)).toEqual([1, 3, 2]);
+    expect((await A.browser.put(`/exams/settings${q}`, { rankRule: 'passed_only' })).status).toBe(
+      200,
+    );
+    r = await t.english!.get(`/exams/${examId}/sections/${secA}/results`);
+    expect(r.body.results.map((x: Row) => x.rank)).toEqual([1, null, null]);
+    const audit = await A.browser.get('/audit-logs?entity=campus&limit=5');
+    expect(audit.body.data.map((x: Row) => x.action)).toContain('exams.settings_updated');
+  });
+
+  it('Phase 12: the exam page says which results and marks sheets each person may open', async () => {
+    const office = (await A.browser.get(`/exams/${examId}`)).body;
+    expect(office.office).toBe(true);
+    const cls = (b: Row) => (b.classes as Row[]).find((c) => c.id === gradeId) as Row;
+    expect((cls(office).sections as Row[]).every((s) => s.canSeeResult)).toBe(true);
+    expect((office.progress as Row[]).every((g) => g.canEnter)).toBe(true);
+
+    // English teacher: class teacher of A (result), English paper of A (marks) only.
+    const eng = (await t.english!.get(`/exams/${examId}`)).body;
+    expect(eng.office).toBe(false);
+    const engSections = Object.fromEntries(
+      (cls(eng).sections as Row[]).map((s) => [s.id, s.canSeeResult]),
+    );
+    expect(engSections).toEqual({ [secA]: true, [secB]: false });
+    const enter = (eng.progress as Row[]).filter((g) => g.canEnter);
+    expect(enter.map((g) => [g.sectionId, g.paperId])).toEqual([[secA, paper.English]]);
+
+    // Hindi teacher: Hindi in both sections, no class result.
+    const hin = (await t.hindi!.get(`/exams/${examId}`)).body;
+    expect((cls(hin).sections as Row[]).some((s) => s.canSeeResult)).toBe(false);
+    expect(
+      (hin.progress as Row[])
+        .filter((g) => g.canEnter)
+        .map((g) => g.sectionId)
+        .sort(),
+    ).toEqual([secA, secB].sort());
   });
 
   it('parents see results and the report card only after they are published', async () => {

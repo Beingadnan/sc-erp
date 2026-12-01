@@ -217,7 +217,7 @@ export default function CalendarPage() {
           <EmptyState title="No active campus" />
         </Card>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-[1fr_22rem]">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <Card
             title={monthLabel}
             description={

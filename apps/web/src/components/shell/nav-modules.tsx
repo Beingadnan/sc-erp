@@ -188,6 +188,7 @@ export const MODULES: NavModule[] = [
     pages: [
       { href: '/exams', label: 'Exams', permission: ['exams.manage', 'academic.view'] },
       { href: '/marks', label: 'My marks entry', permission: 'attendance.mark' },
+      { href: '/exams/settings', label: 'Exam rules', permission: 'exams.manage', setup: true },
     ],
   },
   {
@@ -219,6 +220,7 @@ export const MODULES: NavModule[] = [
     pages: [
       { href: '/settings/school', label: 'School profile' },
       { href: '/settings/campuses', label: 'Campuses' },
+      { href: '/settings/custom-fields', label: 'Custom fields', permission: 'settings.manage' },
       { href: '/settings/members', label: 'Staff & access', permission: 'members.view' },
       { href: '/settings/import', label: 'Import old data', permission: 'academic.manage' },
       { href: '/settings/roles', label: 'Roles', permission: 'members.view' },

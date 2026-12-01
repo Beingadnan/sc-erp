@@ -312,7 +312,14 @@ export default function StudentPage() {
   const customDefs = useCustomFields('student');
 
   if (loading && !s) return <Skeleton rows={8} />;
-  if (error) return <Alert>{error.message}</Alert>;
+  if (error)
+    return (
+      <Alert>
+        {error.status === 404
+          ? 'This student is not in your classes, or the record no longer exists.'
+          : error.message}
+      </Alert>
+    );
   if (!s) return null;
 
   const manage = s.permissions.manage;
@@ -351,7 +358,7 @@ export default function StudentPage() {
           <Alert>{action.error.message}</Alert>
         </div>
       )}
-      <div className="grid gap-6 xl:grid-cols-[1fr_24rem]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="space-y-6">
           <Card
             title="Student details"

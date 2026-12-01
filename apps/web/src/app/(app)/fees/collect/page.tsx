@@ -253,7 +253,7 @@ function Counter({ studentId, onDone }: { studentId: string; onDone: () => void 
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_24rem]">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
       <Card
         title={`${a.enrollment.className} ${a.enrollment.sectionName} · ${a.enrollment.yearName}`}
         description={

@@ -66,7 +66,7 @@ export default function ProofsPage() {
         ))}
       </div>
       {list.error && <Alert>{list.error.message}</Alert>}
-      <div className={`grid gap-6 ${open ? 'lg:grid-cols-[1fr_420px]' : ''}`}>
+      <div className={`grid gap-6 ${open ? 'lg:grid-cols-[minmax(0,1fr)_420px]' : ''}`}>
         <Card>
           {!list.data ? (
             <Skeleton rows={5} />

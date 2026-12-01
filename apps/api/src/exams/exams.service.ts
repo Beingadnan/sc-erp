@@ -7,6 +7,7 @@ import { CBSE_BANDS, gradeFor, rankScores } from '@school-erp/validation';
 import type {
   ExamCreateInput,
   ExamPapersInput,
+  ExamSettingsInput,
   ExamUpdateInput,
   GradeBand,
   MarksEntryInput,
@@ -15,7 +16,11 @@ import type {
 import { DB_HANDLE } from '../database/database.module.js';
 import type { TenantAccess } from '../auth/access.js';
 import { AuditService } from '../tenancy/audit.service.js';
+import { assertCampus } from '../academic/campus-check.js';
 import { renderReportCardPdf } from './report-card-pdf.js';
+
+const es = schema.examSettings;
+type RankRule = 'passed_only' | 'everyone';
 
 type ExamStatus = 'draft' | 'open' | 'published';
 interface ExamRow {
@@ -322,7 +327,8 @@ export class ExamsService {
         const classes = (
           await tx.execute(sql`
             select g.id, g.name, g.sort_order as "sortOrder",
-              coalesce((select json_agg(json_build_object('id', s.id, 'name', s.name) order by s.name)
+              coalesce((select json_agg(json_build_object('id', s.id, 'name', s.name,
+                  'classTeacher', s.class_teacher_membership_id) order by s.name)
                 from sections s where s.tenant_id = g.tenant_id and s.grade_level_id = g.id
                   and s.academic_year_id = ${e.academicYearId}), '[]') as sections,
               coalesce((select json_agg(json_build_object('id', sub.id, 'name', sub.name) order by sub.name)
@@ -333,8 +339,12 @@ export class ExamsService {
         ).rows as Array<{
           id: string;
           name: string;
-          sections: Array<{ id: string; name: string }>;
+          sections: Array<{ id: string; name: string; classTeacher: string | null }>;
         }>;
+        // Who may open what: the office sees every result and marks sheet; a teacher only their
+        // own papers, and the whole-class result of the sections they are class teacher of.
+        const office =
+          access.has('academic.manage', e.campusId) || access.has('exams.manage', e.campusId);
         const papers = (
           await tx.execute(sql`
             select p.id, p.grade_level_id as "gradeLevelId", p.subject_id as "subjectId", sub.name as "subjectName",
@@ -355,7 +365,10 @@ export class ExamsService {
               (select string_agg(u.full_name, ', ' order by u.full_name) from teaching_assignments a
                  join tenant_memberships m on m.tenant_id = a.tenant_id and m.id = a.membership_id
                  join users u on u.id = m.user_id
-                 where a.tenant_id = s.tenant_id and a.section_id = s.id and a.subject_id = p.subject_id) as teacher
+                 where a.tenant_id = s.tenant_id and a.section_id = s.id and a.subject_id = p.subject_id) as teacher,
+              exists (select 1 from teaching_assignments a where a.tenant_id = s.tenant_id
+                 and a.section_id = s.id and a.subject_id = p.subject_id
+                 and a.membership_id = ${access.membershipId}) as mine
             from exam_papers p join sections s on s.tenant_id = p.tenant_id and s.grade_level_id = p.grade_level_id
               and s.academic_year_id = ${e.academicYearId}
             where p.exam_id = ${id}`)
@@ -364,11 +377,18 @@ export class ExamsService {
           id,
           ...meta,
           canManage: access.has('exams.manage', e.campusId),
+          office,
           classes: classes.map((c) => ({
             ...c,
+            sections: c.sections.map(({ classTeacher, ...sec }) => ({
+              ...sec,
+              canSeeResult: office || classTeacher === access.membershipId,
+            })),
             papers: papers.filter((p) => p.gradeLevelId === c.id),
           })),
-          progress,
+          progress: (progress as Array<Record<string, unknown> & { mine: boolean }>).map(
+            ({ mine, ...g }) => ({ ...g, canEnter: office || mine }),
+          ),
         };
       },
       { readOnly: true },
@@ -698,6 +718,68 @@ export class ExamsService {
     });
   }
 
+  /* -------------------------------------------- settings -------------------------------------------- */
+
+  /** The campus rank rule for a section; campuses without settings use 'passed_only'. */
+  private async rankRuleOf(tx: Transaction, sectionId: string): Promise<RankRule> {
+    const [row] = (
+      await tx.execute(sql`
+        select x.rank_rule as "rankRule" from sections s
+        join exam_settings x on x.tenant_id = s.tenant_id and x.campus_id = s.campus_id
+        where s.id = ${sectionId}`)
+    ).rows as Array<{ rankRule: RankRule }>;
+    return row?.rankRule ?? 'passed_only';
+  }
+
+  settings(access: TenantAccess, campusId: string) {
+    return withTenant(
+      this.handle.db,
+      access.ctx,
+      async (tx) => {
+        await assertCampus(
+          tx,
+          access,
+          campusId,
+          access.has('exams.manage', campusId) ? 'exams.manage' : 'academic.view',
+        );
+        const [row] = await tx
+          .select({ rankRule: es.rankRule })
+          .from(es)
+          .where(eq(es.campusId, campusId));
+        return {
+          rankRule: (row?.rankRule as RankRule | undefined) ?? 'passed_only',
+          canManage: access.has('exams.manage', campusId),
+        };
+      },
+      { readOnly: true },
+    );
+  }
+
+  putSettings(access: TenantAccess, campusId: string, input: ExamSettingsInput) {
+    return withTenant(this.handle.db, access.ctx, async (tx) => {
+      await assertCampus(tx, access, campusId, 'exams.manage');
+      const [before] = await tx
+        .select({ rankRule: es.rankRule })
+        .from(es)
+        .where(eq(es.campusId, campusId));
+      await tx
+        .insert(es)
+        .values({ tenantId: access.tenantId, campusId, rankRule: input.rankRule })
+        .onConflictDoUpdate({
+          target: [es.tenantId, es.campusId],
+          set: { rankRule: input.rankRule, updatedAt: new Date() },
+        });
+      await this.audit.record(tx, access, {
+        action: 'exams.settings_updated',
+        entity: 'campus',
+        entityId: campusId,
+        campusId,
+        diff: { rankRule: { from: before?.rankRule ?? 'passed_only', to: input.rankRule } },
+      });
+      return { rankRule: input.rankRule, canManage: true };
+    });
+  }
+
   /* -------------------------------------------- results -------------------------------------------- */
 
   /** Marks of every student in a section for an exam: totals, grades, rank and remarks. */
@@ -708,6 +790,7 @@ export class ExamsService {
     scaleId: string | null,
     gradeLevelId: string,
   ) {
+    const rankRule = await this.rankRuleOf(tx, sectionId);
     const papers = await this.papersOf(tx, examId, gradeLevelId);
     const bands = await this.bands(tx, scaleId);
     const students = (
@@ -788,7 +871,12 @@ export class ExamsService {
         remark: st.remark,
       };
     });
-    const ranks = rankScores(results.map((r) => (r.complete ? r.percent : null)));
+    // 'passed_only': a student who failed a subject is listed without a rank.
+    const ranks = rankScores(
+      results.map((r) =>
+        r.complete && (rankRule === 'everyone' || !r.failedIn.length) ? r.percent : null,
+      ),
+    );
     results.forEach((r, i) => (r.rank = ranks[i] ?? null));
     return { papers, results, bands };
   }

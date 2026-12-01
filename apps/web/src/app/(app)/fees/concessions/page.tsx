@@ -49,7 +49,7 @@ export default function ConcessionsPage() {
         description="Sibling, staff ward, scholarship and RTE concessions. Approved ones reduce the student's demands, including ones already raised."
         actions={picker}
       />
-      <div className="grid gap-6 lg:grid-cols-[1fr_24rem]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex flex-col gap-6">
           <Card
             title="Students"

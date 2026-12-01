@@ -17,6 +17,50 @@ import {
 
 const ENTITIES = ['', 'tenant', 'campus', 'membership', 'role'];
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const words = (key: string) =>
+  key
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/[_.]+/g, ' ')
+    .toLowerCase()
+    .trim();
+const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** "attendance.settings_updated" → "Attendance settings updated". */
+const actionLabel = (action: string) => sentence(words(action));
+
+const show = (v: unknown): string | null => {
+  if (v === null || v === undefined || v === '') return '—';
+  if (typeof v === 'string') return UUID.test(v) ? null : v.length > 60 ? `${v.slice(0, 57)}…` : v;
+  if (typeof v === 'number' || typeof v === 'boolean') return String(v);
+  if (Array.isArray(v)) return `${v.length} item${v.length === 1 ? '' : 's'}`;
+  return null;
+};
+
+/** Readable lines for a change: "rank rule: everyone → passed_only", "title: Holiday". */
+function diffLines(diff: unknown): string[] {
+  if (!diff || typeof diff !== 'object') return [];
+  const lines: string[] = [];
+  for (const [key, value] of Object.entries(diff as Record<string, unknown>)) {
+    if (key.endsWith('Id') || key.endsWith('Ids') || key === 'id') continue;
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      const o = value as Record<string, unknown>;
+      if ('from' in o || 'to' in o) {
+        lines.push(`${words(key)}: ${show(o.from) ?? '…'} → ${show(o.to) ?? '…'}`);
+      } else {
+        const inner = Object.entries(o)
+          .map(([k, v]) => (show(v) === null ? null : `${words(k)} ${show(v)}`))
+          .filter(Boolean);
+        if (inner.length) lines.push(`${words(key)}: ${inner.join(', ')}`);
+      }
+      continue;
+    }
+    const text = show(value);
+    if (text !== null) lines.push(`${words(key)}: ${text}`);
+  }
+  return lines;
+}
+
 export default function AuditPage() {
   const [entity, setEntity] = useState('');
   const [rows, setRows] = useState<AuditEntry[]>([]);
@@ -75,7 +119,7 @@ export default function AuditPage() {
         {loading && !rows.length ? (
           <Skeleton rows={6} />
         ) : !rows.length ? (
-          <EmptyState title="Nothing recorded yet" />
+          !error && <EmptyState title="Nothing recorded yet" />
         ) : (
           <>
             <Table head={['When', 'Who', 'What', 'Details']}>
@@ -91,12 +135,26 @@ export default function AuditPage() {
                     {r.actorName ?? 'System'}{' '}
                     {r.actorType === 'platform' && <Badge tone="amber">Platform</Badge>}
                   </Td>
-                  <Td className="font-mono text-xs">{r.action}</Td>
+                  <Td>
+                    <span className="font-medium">{actionLabel(r.action)}</span>
+                  </Td>
                   <Td>
                     {r.diff && (
-                      <pre className="max-w-md overflow-x-auto whitespace-pre-wrap text-xs text-slate-600">
-                        {JSON.stringify(r.diff, null, 1)}
-                      </pre>
+                      <div className="max-w-md text-xs text-slate-600">
+                        {diffLines(r.diff)
+                          .slice(0, 4)
+                          .map((line, i) => (
+                            <p key={i} className="truncate">
+                              {line}
+                            </p>
+                          ))}
+                        <details className="mt-1">
+                          <summary className="cursor-pointer text-brand-700">All details</summary>
+                          <pre className="mt-1 overflow-x-auto whitespace-pre-wrap">
+                            {JSON.stringify(r.diff, null, 1)}
+                          </pre>
+                        </details>
+                      </div>
                     )}
                   </Td>
                 </tr>
