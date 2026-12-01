@@ -11,6 +11,7 @@ import { MODE_LABEL, RupeeField, inr } from '@/components/fees/money';
 import { ATTENDANCE_LABEL, ATTENDANCE_TONE } from '@/components/family/labels';
 import { Alert, Badge, Button, Skeleton } from '@/components/ui';
 import { HomeworkList } from '@/components/classroom/homework';
+import { ChildOnlineClasses, ChildSyllabus } from '@/components/classroom/classwork';
 import type { FamilyResult, HomeworkItem } from '@/lib/api';
 import { MARK_SHORT, fmtMarks } from '@/components/exams/labels';
 
@@ -34,12 +35,19 @@ const DEMAND_LABEL = {
 
 export default function ChildPage() {
   const { id } = useParams<{ id: string }>();
-  type Tab = 'homework' | 'attendance' | 'results' | 'fees';
+  type Tab = 'homework' | 'syllabus' | 'attendance' | 'results' | 'fees';
   const [tab, setTab] = useState<Tab>('homework');
   // Home page buttons link straight to a tab: /parent/child/:id?tab=fees
   useEffect(() => {
     const t = new URLSearchParams(window.location.search).get('tab');
-    if (t === 'homework' || t === 'attendance' || t === 'results' || t === 'fees') setTab(t);
+    if (
+      t === 'homework' ||
+      t === 'syllabus' ||
+      t === 'attendance' ||
+      t === 'results' ||
+      t === 'fees'
+    )
+      setTab(t);
   }, []);
   const home = useApi<{ children: FamilyChild[] }>('/family');
   const child = home.data?.children.find((c) => c.id === id);
@@ -64,10 +72,10 @@ export default function ChildPage() {
         </div>
       )}
       <div
-        className="sticky top-14 z-10 -mx-4 grid grid-cols-4 border-b border-slate-200 bg-white px-2 text-sm"
+        className="sticky top-14 z-10 -mx-4 grid grid-cols-5 border-b border-slate-200 bg-white px-1 text-xs sm:text-sm"
         role="tablist"
       >
-        {(['homework', 'attendance', 'results', 'fees'] as const).map((t) => (
+        {(['homework', 'syllabus', 'attendance', 'results', 'fees'] as const).map((t) => (
           <button
             key={t}
             role="tab"
@@ -77,11 +85,13 @@ export default function ChildPage() {
           >
             {t === 'homework'
               ? 'Homework'
-              : t === 'attendance'
-                ? 'Attendance'
-                : t === 'results'
-                  ? 'Results'
-                  : 'Fees'}
+              : t === 'syllabus'
+                ? 'Syllabus'
+                : t === 'attendance'
+                  ? 'Attendance'
+                  : t === 'results'
+                    ? 'Results'
+                    : 'Fees'}
             {tab === t && (
               <span
                 aria-hidden
@@ -93,6 +103,8 @@ export default function ChildPage() {
       </div>
       {tab === 'homework' ? (
         <Homework id={id} />
+      ) : tab === 'syllabus' ? (
+        <ChildSyllabus studentId={id} />
       ) : tab === 'attendance' ? (
         <Attendance id={id} />
       ) : tab === 'results' ? (
@@ -401,11 +413,30 @@ function Fees({ id }: { id: string }) {
 
 function Homework({ id }: { id: string }) {
   const h = useApi<{ items: HomeworkItem[] }>(`/family/children/${id}/homework`);
-  if (h.error) return <Alert>{h.error.message}</Alert>;
-  if (!h.data) return <Skeleton rows={4} />;
-  if (!h.data.items.length)
-    return <Alert tone="info">No homework from the teachers in the last few weeks.</Alert>;
-  return <HomeworkList items={h.data.items} />;
+  const checks = useApi<{ items: Array<{ id: string; status: string }> }>(
+    `/family/children/${id}/homework-checks`,
+  );
+  const statusOf = Object.fromEntries((checks.data?.items ?? []).map((c) => [c.id, c.status]));
+  return (
+    <div className="flex flex-col gap-5">
+      <section>
+        <h2 className="mb-2 text-sm font-semibold">Online classes</h2>
+        <ChildOnlineClasses studentId={id} />
+      </section>
+      <section>
+        <h2 className="mb-2 text-sm font-semibold">Homework</h2>
+        {h.error ? (
+          <Alert>{h.error.message}</Alert>
+        ) : !h.data ? (
+          <Skeleton rows={4} />
+        ) : !h.data.items.length ? (
+          <Alert tone="info">No homework from the teachers in the last few weeks.</Alert>
+        ) : (
+          <HomeworkList items={h.data.items} statusOf={statusOf} />
+        )}
+      </section>
+    </div>
+  );
 }
 
 const LEAVE_TONE = {

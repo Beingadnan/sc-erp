@@ -122,6 +122,12 @@ export const RULE_EVENTS = {
     enabled: true,
     channels: ['in_app', 'sms'],
   },
+  'online_class.scheduled': {
+    label: 'Online class scheduled',
+    to: 'Parents of the section',
+    enabled: true,
+    channels: ['in_app'],
+  },
   'complaint.updated': {
     label: 'Complaint resolved',
     to: 'The parent who raised it',

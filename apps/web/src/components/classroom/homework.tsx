@@ -5,7 +5,10 @@ import { del, upload } from '@/lib/api';
 import type { HomeworkItem, MyClass, SectionTimetable } from '@/lib/api';
 import { formatDate } from '@/lib/format';
 import { useAction, useApi } from '@/lib/use-api';
-import { Alert, Button, Card, Skeleton } from '@/components/ui';
+import { HOMEWORK_CHECK_LABEL } from '@school-erp/validation';
+import type { HomeworkCheck } from '@school-erp/validation';
+import { Alert, Badge, Button, Card, Skeleton } from '@/components/ui';
+import { HomeworkCheckModal } from '@/components/classroom/classwork';
 
 /** Teacher side: give homework to one class and see what is already set. */
 export function HomeworkPanel({ sectionId }: { sectionId: string }) {
@@ -15,6 +18,7 @@ export function HomeworkPanel({ sectionId }: { sectionId: string }) {
   const act = useAction();
   const file = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
+  const [checking, setChecking] = useState<HomeworkItem | null>(null);
   const [form, setForm] = useState({ subjectId: '', title: '', details: '', dueOn: '' });
 
   const myEntry = mine.data?.sections.find((s) => s.sectionId === sectionId);
@@ -132,8 +136,9 @@ export function HomeworkPanel({ sectionId }: { sectionId: string }) {
       ) : !list.data.items.length ? (
         <p className="text-sm text-slate-500">No homework given in the last few weeks.</p>
       ) : (
-        <HomeworkList items={list.data.items} onRemove={remove} />
+        <HomeworkList items={list.data.items} onRemove={remove} onCheck={setChecking} />
       )}
+      {checking && <HomeworkCheckModal homework={checking} onClose={() => setChecking(null)} />}
     </Card>
   );
 }
@@ -141,9 +146,15 @@ export function HomeworkPanel({ sectionId }: { sectionId: string }) {
 export function HomeworkList({
   items,
   onRemove,
+  onCheck,
+  statusOf,
 }: {
   items: HomeworkItem[];
   onRemove?: (id: string) => void;
+  /** Teacher: open the per-student marking for this homework. */
+  onCheck?: (h: HomeworkItem) => void;
+  /** Parent: the teacher's mark for their child, by homework id. */
+  statusOf?: Record<string, string>;
 }) {
   const byDay = new Map<string, HomeworkItem[]>();
   for (const h of items) byDay.set(h.givenOn, [...(byDay.get(h.givenOn) ?? []), h]);
@@ -179,6 +190,28 @@ export function HomeworkList({
                     )}
                   </span>
                 </span>
+                {statusOf?.[h.id] && (
+                  <Badge
+                    tone={
+                      statusOf[h.id] === 'done'
+                        ? 'green'
+                        : statusOf[h.id] === 'late'
+                          ? 'amber'
+                          : 'red'
+                    }
+                  >
+                    {HOMEWORK_CHECK_LABEL[statusOf[h.id] as HomeworkCheck]}
+                  </Badge>
+                )}
+                {onCheck && (
+                  <button
+                    type="button"
+                    onClick={() => onCheck(h)}
+                    className="text-xs text-brand-700 hover:underline"
+                  >
+                    Mark
+                  </button>
+                )}
                 {onRemove && h.canRemove && (
                   <button
                     type="button"

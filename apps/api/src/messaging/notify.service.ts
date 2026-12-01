@@ -236,6 +236,26 @@ export class NotifyService {
     });
   }
 
+  async onlineClassScheduled(
+    tx: Transaction,
+    ctx: Ctx,
+    o: { sectionId: string; subject: string; title: string; when: string },
+  ) {
+    const rows = await this.parents(tx, sql`en.section_id = ${o.sectionId}`);
+    return this.send(tx, ctx, 'online_class.scheduled', {
+      campusId: null,
+      title: `Online class: ${o.subject}`.slice(0, 200),
+      body: 'Online {subject} class for {student_name}: {title}, {when}. Join from the app. — {school_name}',
+      link: '/parent',
+      audience: { kind: 'parents', sectionIds: [o.sectionId] },
+      recipients: MessageDispatcher.fromParents(rows, () => ({
+        subject: o.subject,
+        title: o.title.slice(0, 100),
+        when: o.when,
+      })),
+    });
+  }
+
   /** Every student enrolled in a class that has papers in the exam. */
   async resultsPublished(
     tx: Transaction,

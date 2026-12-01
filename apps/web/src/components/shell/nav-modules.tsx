@@ -192,6 +192,7 @@ export const MODULES: NavModule[] = [
       },
       { href: '/academics/substitutions', label: 'Substitutions', permission: 'timetable.manage' },
       { href: '/academics/teaching', label: 'Who teaches what', permission: 'academic.view' },
+      { href: '/academics/syllabus', label: 'Syllabus', permission: 'academic.view' },
       { href: '/academics/subjects', label: 'Subjects', permission: 'academic.view' },
       { href: '/academics/calendar', label: 'Calendar', permission: 'academic.view' },
       {

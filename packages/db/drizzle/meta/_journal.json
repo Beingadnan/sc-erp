@@ -407,6 +407,20 @@
       "when": 1796130709754,
       "tag": "0057_timetable_gen_security",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1796131476500,
+      "tag": "0058_classwork",
+      "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1796131487781,
+      "tag": "0059_classwork_security",
+      "breakpoints": true
     }
   ]
 }

@@ -6,11 +6,14 @@ import { useState } from 'react';
 import type { Roster } from '@/lib/api';
 import { useApi } from '@/lib/use-api';
 import { HomeworkPanel } from '@/components/classroom/homework';
+import { OnlineClassesPanel, SyllabusPanel } from '@/components/classroom/classwork';
+import type { SectionTimetable } from '@/lib/api';
 import { Alert, Card, PageHeader, Skeleton, Table, Td } from '@/components/ui';
 
 export default function RosterPage() {
   const { id } = useParams<{ id: string }>();
   const r = useApi<Roster>(`/teaching/sections/${id}/students`);
+  const tt = useApi<SectionTimetable>(`/timetable/sections/${id}`);
   const [q, setQ] = useState('');
   const d = r.data;
   const list = (d?.students ?? []).filter((s) =>
@@ -38,6 +41,8 @@ export default function RosterPage() {
       ) : (
         <div className="flex flex-col gap-6">
           <HomeworkPanel sectionId={id} />
+          <OnlineClassesPanel sectionId={id} subjects={tt.data?.subjects ?? []} />
+          <SyllabusPanel sectionId={id} />
           <Card title="Students">
             <input
               type="search"

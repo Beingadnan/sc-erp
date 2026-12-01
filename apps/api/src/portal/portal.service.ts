@@ -347,7 +347,8 @@ export class PortalService {
     }>;
   }
 
-  private async child(tx: Transaction, access: TenantAccess, studentId: string) {
+  /** A child of the signed-in parent (404 otherwise), with their current section. */
+  async child(tx: Transaction, access: TenantAccess, studentId: string) {
     const c = (await this.children(tx, access)).find((x) => x.id === studentId);
     if (!c) throw notFound('Student');
     return c;
