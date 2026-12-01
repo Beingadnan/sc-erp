@@ -1,12 +1,12 @@
 /* Hallmark · shape: photo doors · genre: editorial · theme: custom · redesign: full · job: visit · idea: "the motto, Love, Truth & Joy, set huge beside the school's own photographs, which open like doors into the school" · vibe: "bright, warm, proud, plain-spoken village school"
- * paper: oklch(99.2% 0.003 85) · accent: oklch(84% 0.165 82) · display: Urbanist · body: Figtree · hero: the motto stacked on the left, four photo panels (assembly, library, computers, science) that open on hover or focus · nav: wordmark, five pages, one action · footer: navy-black mast with address, phones and pages · imagery: photographs (the school's own) · signature: the opening photo panels of the real school
+ * paper: oklch(99.2% 0.003 85) · accent: oklch(84% 0.165 82) · display: Urbanist · body: Figtree · hero: a washed school photo behind the centred motto, line and class picker, then three tall photo cards with the school's own figures · nav: wordmark, five pages, one action · footer: navy-black mast with address, phones and pages · imagery: photographs (the school's own) · signature: the three photo cards carrying the school's real figures
  * axes: light/grotesk-heavy/warm · posture: split, with one full marigold band for admissions (the emblem's sun, the page's one call) · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R3 V4 · weakest: R (range), the photos are phone snapshots, so they sit in calm rounded frames and the type and colour carry the rest */
 /* Hallmark · answered F4 · the ink button appears only on the marigold admissions band, where a marigold button would vanish */
 /* Hallmark · dismissed F7 · the pill radius sits only on controls: nav links, the class picker, buttons and the step numbers */
 /* Hallmark · dismissed F15 · the hero, the photo grids and the two-column text pages use three deliberate gaps for three densities */
 /* Hallmark · dismissed 23 · the marigold admissions band is the declared posture, once per page, the emblem's sun as the one call */
-/* Hallmark · reference: MotionSites "Learnly" (stacked three-word head, portrait panels, warm accent), chosen by the owner */
+/* Hallmark · reference: MotionSites "Learnly" for the site, "Mindora" for the home hero, "Villa Tour" for /campus, "Talent Collective" for /about, each chosen by the owner */
 @import url('./tokens.css');
 @import url('./base.css');
 
@@ -237,30 +237,58 @@ h3 {
   text-decoration-thickness: 3px;
 }
 
-/* ------------------------------------------------------------------ hero */
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: var(--space-2xl);
+/* ------------------------------------------------------------------ home hero (after "Mindora") */
+.mh {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-top: var(--space-2xl);
+}
+.mh-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.mh-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(28px) saturate(1.1);
+  transform: scale(1.15);
+  opacity: 0.55;
+}
+.mh-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 30%, var(--color-paper) 30%, transparent 100%),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--color-paper) 55%, transparent),
+      transparent 70%
+    );
+}
+.mh-inner {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  padding-block: var(--space-xl) var(--space-2xl);
+  text-align: center;
 }
-.hero-h {
-  font-size: clamp(3.5rem, 6.4vw, 6.25rem);
-  font-weight: 800;
-  line-height: 0.94;
-  letter-spacing: -0.045em;
+.mh-h {
+  font-size: clamp(2.75rem, 5.6vw, 5rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
 }
-.hero-h span {
-  display: block;
-}
-.hero-p {
-  margin-top: var(--space-lg);
+.mh-p {
+  margin-top: var(--space-md);
   font-size: var(--text-lead);
   color: var(--color-ink-2);
-  max-width: 30ch;
+  max-width: 44ch;
 }
 .pick {
+  width: 100%;
   display: flex;
   margin-top: var(--space-xl);
   max-width: 420px;
@@ -283,150 +311,175 @@ h3 {
 .pick select:focus-visible {
   outline-offset: -2px;
 }
-.hero-call {
+.mh-pick {
+  margin-top: var(--space-lg);
+}
+.mh-call {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  margin-top: var(--space-sm);
+  margin-top: var(--space-xs);
   color: var(--color-muted);
   font-weight: 500;
 }
-.hero-call:hover {
+.mh-call:hover {
   color: var(--color-ink);
 }
-
-.panels {
-  display: flex;
-  gap: var(--space-sm);
-  height: clamp(420px, calc(100svh - var(--header-h) - 190px), 600px);
-  margin: 0;
+.mh-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap-columns);
+  width: 100%;
+  margin: var(--space-xl) 0 0;
   padding: 0;
   list-style: none;
+  text-align: left;
 }
-.panel {
+.mh-card {
   position: relative;
-  flex: 1 1 0;
-  min-width: 0;
+  aspect-ratio: 4 / 4.1;
   overflow: hidden;
   border-radius: var(--radius-photo);
-  background: var(--color-paper-3);
+  background: var(--color-navy);
+  color: var(--color-white-ink);
+  box-shadow: var(--shadow-card);
+  animation: mh-rise var(--dur-long) var(--ease-out) both;
 }
-.panel[data-open] {
-  flex-grow: 5.5;
+.mh-card:nth-child(2) {
+  animation-delay: 90ms;
 }
-.panel img {
+.mh-card:nth-child(3) {
+  animation-delay: 180ms;
+}
+@keyframes mh-rise {
+  from {
+    transform: translateY(24px);
+  }
+}
+.mh-card > img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.panel::after {
+.mh-card::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, var(--color-shade), transparent 55%);
-  pointer-events: none;
+  background:
+    linear-gradient(to bottom, var(--color-shade) 0%, transparent 34%),
+    linear-gradient(to top, var(--color-shade) 0%, var(--color-shade-soft) 45%, transparent 75%);
 }
-.panel-btn {
+.mh-glass {
   position: absolute;
-  inset: 0;
-  z-index: 3;
-  width: 100%;
-  border: 0;
-  border-radius: inherit;
-  background: transparent;
-  cursor: pointer;
-}
-.panel[data-open] .panel-btn {
-  cursor: default;
-}
-.panel-btn:focus-visible {
-  outline: 3px solid var(--color-focus-on-dark);
-  outline-offset: -5px;
-}
-.panel-side {
-  position: absolute;
-  left: 50%;
-  bottom: var(--space-lg);
-  z-index: 2;
-  writing-mode: vertical-rl;
-  transform: translateX(-50%) rotate(180deg);
-  color: var(--color-card);
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.25rem;
-  white-space: nowrap;
-}
-.panel-cap {
-  position: absolute;
-  left: var(--space-lg);
-  right: var(--space-lg);
-  bottom: var(--space-lg);
-  z-index: 2;
-  display: none;
+  inset: var(--space-lg);
+  z-index: 1;
+  display: flex;
   flex-direction: column;
-  gap: var(--space-2xs);
-  color: var(--color-card);
+  padding: var(--space-md);
+  border: 1.5px solid var(--color-glass-edge);
+  border-radius: calc(var(--radius-photo) - 6px);
+  color: var(--color-white-ink);
 }
-.panel-cap b {
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.05;
-}
-.panel[data-open] .panel-cap {
-  display: flex;
-}
-.panel[data-open] .panel-side {
-  display: none;
-}
-::view-transition-group(*) {
-  animation-duration: var(--dur-long);
-  animation-timing-function: var(--ease-out);
-}
-
-/* ------------------------------------------------------------------ facts */
-.facts-band {
-  padding-block: var(--space-xl) var(--section-gap-s);
-  text-align: center;
-}
-.facts-h {
-  font-size: var(--text-title);
+.mh-card-h {
+  text-shadow: 0 1px 12px var(--color-shade);
+  font-size: var(--text-xl);
   font-weight: 600;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
 }
-.facts {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: var(--space-xl) 0 0;
-  border-block: var(--rule-hair) solid var(--color-rule);
-}
-.facts div {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: var(--space-2xs);
-  padding: var(--space-xl) var(--space-md);
-}
-.facts div + div {
-  border-left: var(--rule-hair) solid var(--color-rule);
-}
-.facts dt {
-  color: var(--color-muted);
-}
-.facts dd {
-  margin: 0;
+.mh-fig {
+  margin-top: auto;
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(2.5rem, 4vw, 3.5rem);
-  letter-spacing: -0.04em;
+  font-weight: 300;
+  font-size: clamp(2.75rem, 4vw, 3.75rem);
   line-height: 1;
+  letter-spacing: -0.04em;
 }
-.facts dd small {
-  font-size: 0.45em;
+.mh-fig small {
+  font-size: 0.4em;
+  font-weight: 600;
   letter-spacing: 0;
-  font-weight: 700;
+}
+.mh-note {
+  margin-top: var(--space-xs);
+  color: var(--color-glass-ink-2);
+  font-size: var(--text-sm);
+}
+.mh-chip {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-top: auto;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-field);
+  background: var(--color-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.mh-chip .mh-fig {
+  margin-top: 0;
+}
+.mh-split {
+  display: flex;
+  gap: var(--space-md);
+  margin: 0;
+}
+.mh-split dt {
+  font-size: var(--text-xs);
+  color: var(--color-glass-ink-2);
+}
+.mh-split dd {
+  margin: 0;
+  font-weight: 600;
+  font-size: var(--text-lg);
+}
+.mh-ladder {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+}
+.mh-ladder::before {
+  content: '';
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  top: 5px;
+  height: 1.5px;
+  background: var(--color-glass-edge);
+}
+.mh-ladder li span {
+  visibility: hidden;
+}
+.mh-ladder li[data-label] span {
+  visibility: visible;
+}
+.mh-ladder li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-glass-ink-2);
+}
+.mh-ladder li::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--color-white-ink);
+  background: var(--color-navy);
+}
+.mh-ladder li[data-open]::before {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
 }
 
 /* ------------------------------------------------------------------ bands and section heads */
@@ -1568,6 +1621,13 @@ h3 {
 }
 
 @media (max-width: 62rem) {
+  .mh-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mh-card:nth-child(3) {
+    grid-column: 1 / -1;
+    aspect-ratio: 16 / 9;
+  }
   .stage-grid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
@@ -1642,22 +1702,8 @@ h3 {
   .menu-btn {
     display: inline-flex;
   }
-  .hero {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-xl);
-  }
-  .panels {
-    height: 440px;
-  }
-  .stages,
-  .facts {
+  .stages {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .facts div:nth-child(3) {
-    border-left: 0;
-  }
-  .facts div:nth-child(n + 3) {
-    border-top: var(--rule-hair) solid var(--color-rule);
   }
   .principal {
     grid-template-columns: 200px minmax(0, 1fr);
@@ -1679,34 +1725,22 @@ h3 {
   .hdr .btn-accent {
     display: none;
   }
-  .hero {
-    padding-top: var(--space-lg);
-  }
-  .pick {
-    max-width: none;
-  }
-  /* Phones: a row of photos to swipe, every one with its caption. */
-  .panels {
-    height: 380px;
+  /* Phones: the three cards become a row to swipe. */
+  .mh-cards {
+    display: flex;
     margin-inline: calc(var(--gutter) * -1);
-    padding-inline: var(--gutter);
+    padding: 0 var(--gutter) var(--space-lg);
+    width: calc(100% + var(--gutter) * 2);
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
   }
-  .panel,
-  .panel[data-open] {
+  .mh-card {
     flex: 0 0 82%;
     scroll-snap-align: center;
   }
-  .panel-side {
-    display: none;
-  }
-  .panel-cap {
-    display: flex;
-  }
-  .panel-btn {
-    display: none;
+  .mh-glass {
+    inset: var(--space-md);
   }
   .principal {
     grid-template-columns: minmax(0, 1fr);
@@ -1771,11 +1805,5 @@ h3 {
   .kv div {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2xs);
-  }
-  .facts dd {
-    font-size: 2.25rem;
-  }
-  .facts div {
-    padding: var(--space-lg) var(--space-sm);
   }
 }

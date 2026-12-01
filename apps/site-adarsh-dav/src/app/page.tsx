@@ -1,16 +1,7 @@
 import Link from 'next/link';
-import { HeroPanels } from '@/components/hero-panels';
+import { HomeHero } from '@/components/home-hero';
 import { Pic } from '@/components/pic';
-import {
-  ADMISSION_CLASSES,
-  ADMISSION_STEPS,
-  FACILITIES,
-  PEOPLE,
-  PHOTOS,
-  SCHOOL,
-  STAGES,
-  STATS,
-} from '@/content';
+import { ADMISSION_STEPS, FACILITIES, PEOPLE, PHOTOS, SCHOOL, STAGES } from '@/content';
 
 const tel = (p: string) => `tel:${p.replace(/\s/g, '')}`;
 
@@ -23,69 +14,7 @@ export default function Home() {
         </span>
       </p>
 
-      {/* ---------------------------------------------------------------- hero */}
-      <section className="hero container" aria-labelledby="hero-h">
-        <div className="hero-text">
-          <h1 id="hero-h" className="hero-h">
-            <span>Love,</span> <span>Truth</span> <span>&amp; Joy.</span>
-          </h1>
-          <p className="hero-p">A CBSE school in Chedra, Bishnugarh, from LKG to Class&nbsp;X.</p>
-          {/* Works without JavaScript: a plain GET to the admissions page with the class chosen. */}
-          <form className="pick" action="/admissions" method="get">
-            <label htmlFor="pick-class" className="visually-hidden">
-              Class you are looking for
-            </label>
-            <select id="pick-class" name="class" defaultValue="">
-              <option value="" disabled>
-                Choose a class
-              </option>
-              {ADMISSION_CLASSES.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
-            <button type="submit" className="btn btn-accent">
-              Enquire
-            </button>
-          </form>
-          <a className="hero-call" href={tel(SCHOOL.phones[0]!)}>
-            Or call the office on {SCHOOL.phones[0]}
-          </a>
-        </div>
-        <HeroPanels
-          panels={[
-            { label: 'Assembly', note: 'Every school day begins together', photo: PHOTOS.assembly },
-            {
-              label: 'Library',
-              note: 'Shelves of books and reading tables',
-              photo: PHOTOS.library,
-            },
-            { label: 'Computers', note: 'A laboratory with internet', photo: PHOTOS.computerLab },
-            {
-              label: 'Science',
-              note: 'Models and specimens for practicals',
-              photo: PHOTOS.scienceLab,
-            },
-          ]}
-        />
-      </section>
-
-      {/* ---------------------------------------------------------------- facts */}
-      <section className="facts-band container" aria-labelledby="facts-h">
-        <h2 id="facts-h" className="facts-h">
-          Affiliated to CBSE, no.&nbsp;{SCHOOL.affiliationNo}.
-        </h2>
-        <dl className="facts">
-          {STATS.map((s) => (
-            <div key={s.label}>
-              <dt>{s.label}</dt>
-              <dd className="num">
-                {s.value}
-                {s.unit && <small> {s.unit}</small>}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      <HomeHero />
 
       {/* ---------------------------------------------------------------- principal */}
       <section className="band band-navy" aria-labelledby="pr-h">
