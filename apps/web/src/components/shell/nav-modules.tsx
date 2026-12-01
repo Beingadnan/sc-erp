@@ -185,6 +185,11 @@ export const MODULES: NavModule[] = [
         label: 'Timetable',
         permission: ['academic.view', 'timetable.manage'],
       },
+      {
+        href: '/academics/timetable/generator',
+        label: 'Timetable generator',
+        permission: 'timetable.manage',
+      },
       { href: '/academics/substitutions', label: 'Substitutions', permission: 'timetable.manage' },
       { href: '/academics/teaching', label: 'Who teaches what', permission: 'academic.view' },
       { href: '/academics/subjects', label: 'Subjects', permission: 'academic.view' },

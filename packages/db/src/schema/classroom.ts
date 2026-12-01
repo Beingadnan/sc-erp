@@ -49,6 +49,59 @@ export const periodSlots = pgTable(
   ],
 );
 
+/** Timetable generator settings for a campus. */
+export const timetableSettings = pgTable(
+  'timetable_settings',
+  {
+    tenantId: tenantId(),
+    campusId: uuid('campus_id').notNull(),
+    /** School days, 1 = Monday … 6 = Saturday. */
+    days: smallint('days').array().notNull().default(sql`'{1,2,3,4,5,6}'`),
+    teacherMaxPerDay: smallint('teacher_max_per_day').notNull().default(6),
+    updatedBy: uuid('updated_by').references(() => users.id, { onDelete: 'set null' }),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique('timetable_settings_campus_uq').on(t.tenantId, t.campusId),
+    foreignKey({
+      name: 'timetable_settings_campus_fk',
+      columns: [t.tenantId, t.campusId],
+      foreignColumns: [campuses.tenantId, campuses.id],
+    }).onDelete('cascade'),
+    check(
+      'timetable_settings_days_chk',
+      sql`cardinality(${t.days}) between 1 and 6 and ${t.days} <@ '{1,2,3,4,5,6}'::smallint[]`,
+    ),
+    check('timetable_settings_max_chk', sql`${t.teacherMaxPerDay} between 1 and 12`),
+  ],
+);
+
+/** Periods a teacher cannot take (part-time, another duty). The generator leaves them free. */
+export const teacherUnavailability = pgTable(
+  'teacher_unavailability',
+  {
+    id: idColumn(),
+    tenantId: tenantId(),
+    membershipId: uuid('membership_id').notNull(),
+    weekday: smallint('weekday').notNull(),
+    slotId: uuid('slot_id').notNull(),
+  },
+  (t) => [
+    unique('teacher_unavailability_uq').on(t.tenantId, t.membershipId, t.weekday, t.slotId),
+    foreignKey({
+      name: 'teacher_unavailability_member_fk',
+      columns: [t.tenantId, t.membershipId],
+      foreignColumns: [tenantMemberships.tenantId, tenantMemberships.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'teacher_unavailability_slot_fk',
+      columns: [t.tenantId, t.slotId],
+      foreignColumns: [periodSlots.tenantId, periodSlots.id],
+    }).onDelete('cascade'),
+    check('teacher_unavailability_day_chk', sql`${t.weekday} between 1 and 6`),
+  ],
+);
+
 /** One cell of a section's weekly timetable (weekday 1 = Monday … 6 = Saturday). */
 export const timetableEntries = pgTable(
   'timetable_entries',

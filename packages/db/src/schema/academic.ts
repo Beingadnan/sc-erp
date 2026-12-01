@@ -252,9 +252,18 @@ export const classSubjects = pgTable(
     subjectId: uuid('subject_id').notNull(),
     isOptional: boolean('is_optional').notNull().default(false),
     sortOrder: integer('sort_order').notNull().default(0),
+    /** Timetable generator: periods a week (null = not timetabled), at most this many a day. */
+    periodsPerWeek: smallint('periods_per_week'),
+    maxPerDay: smallint('max_per_day').notNull().default(2),
+    preferMorning: boolean('prefer_morning').notNull().default(false),
   },
   (t) => [
     unique('class_subjects_tenant_id_id_uq').on(t.tenantId, t.id),
+    check(
+      'class_subjects_periods_chk',
+      sql`${t.periodsPerWeek} is null or ${t.periodsPerWeek} between 1 and 40`,
+    ),
+    check('class_subjects_max_day_chk', sql`${t.maxPerDay} between 1 and 8`),
     unique('class_subjects_class_subject_uq').on(t.tenantId, t.gradeLevelId, t.subjectId),
     foreignKey({
       name: 'class_subjects_class_fk',

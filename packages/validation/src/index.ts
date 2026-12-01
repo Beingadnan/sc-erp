@@ -23,3 +23,5 @@ export * from './expenses.js';
 export * from './payroll.js';
 export * from './front-office.js';
 export * from './crm.js';
+export * from './timetable-gen.js';
+export * from './timetable-setup.js';

@@ -119,6 +119,8 @@ import { FrontOfficeController } from './front-office/front-office.controller.js
 import { FrontOfficeService } from './front-office/front-office.service.js';
 import { CrmController } from './admissions/crm.controller.js';
 import { CrmService } from './admissions/crm.service.js';
+import { TimetableGenController } from './classroom/timetable-gen.controller.js';
+import { TimetableGenService } from './classroom/timetable-gen.service.js';
 import { StaffAttendanceService } from './staff/staff-attendance.service.js';
 import { StaffLeaveService } from './staff/staff-leave.service.js';
 import { StaffTasksService } from './staff/staff-tasks.service.js';
@@ -192,6 +194,7 @@ export class AppModule implements NestModule {
         PayrollController,
         FrontOfficeController,
         CrmController,
+        TimetableGenController,
         SchoolDocumentsController,
         PublicVerifyController,
         ExamsController,
@@ -261,6 +264,7 @@ export class AppModule implements NestModule {
         PayrollService,
         FrontOfficeService,
         CrmService,
+        TimetableGenService,
         StaffLeaveService,
         StaffTasksService,
         SchoolDocumentsService,
