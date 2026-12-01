@@ -1,10 +1,28 @@
 /**
  * Everything the site says about the school. Taken from adarshdav.com and its CBSE mandatory
  * public disclosure (December 2026). Nothing here is invented: where the old site had template
- * filler (course counts, reviews, awards), it was left out.
+ * filler (course counts, reviews, awards), it was left out. Photos were copied from the old site
+ * into /public/photos; the CBSE documents are still linked from it.
  */
 
 const OLD = 'https://www.adarshdav.com';
+
+/** A photo in /public/photos, saved at the widths listed (webp). */
+export interface Photo {
+  src: string;
+  widths: number[];
+  w: number;
+  h: number;
+  alt: string;
+}
+
+const photo = (name: string, widths: number[], w: number, h: number, alt: string): Photo => ({
+  src: `/photos/${name}`,
+  widths,
+  w,
+  h,
+  alt,
+});
 
 export const SCHOOL = {
   name: 'Adarsh D.A.V. Public School',
@@ -23,7 +41,8 @@ export const SCHOOL = {
   hours: 'Monday to Saturday, 8:00 am to 2:00 pm',
   mapUrl:
     'https://www.google.com/maps/search/?api=1&query=Adarsh+DAV+Public+School+Chedra+Bishnugarh+Hazaribag',
-  logo: `${OLD}/frontend/assets/img/logos/logo_4.png`,
+  /** The sun-and-book emblem from the school's logo. */
+  emblem: '/emblem.png',
   /** ERP school address (slug) that receives admission enquiries. */
   erpSlug: process.env.NEXT_PUBLIC_ERP_SCHOOL ?? 'adarsh-dav',
 };
@@ -41,10 +60,10 @@ export const PEOPLE = {
     role: 'Principal',
     qual: 'M.A., B.Ed.',
     phone: '+91 98359 09127',
-    photo: `${OLD}/uploads/teacher/client_1721652804_principle.jpg`,
+    photo: photo('principal', [304], 304, 340, 'Mr. Digvijay Narayan, Principal'),
     message: [
       'Education is not about buildings. It is about awakening the power and beauty that already lives inside every child.',
-      'It is the building of character, the enriching of minds and experiences that last a lifetime. Our aim is all-round capability — creativity, observation and knowledge growing together.',
+      'It is the building of character, the enriching of minds and experiences that last a lifetime. Our aim is all-round capability: creativity, observation and knowledge growing together.',
     ],
   },
   secretary: {
@@ -52,7 +71,7 @@ export const PEOPLE = {
     role: 'Secretary',
     qual: '',
     phone: '+91 62049 14307',
-    photo: `${OLD}/uploads/teacher/client_1721652882_secretary.jpg`,
+    photo: photo('secretary', [304], 304, 340, 'Krishna Rana, Secretary'),
     message: [
       'Adarsh D.A.V. spreads value-based education rooted in our ancient Vedic heritage, while keeping pace with modern learning.',
       'By balancing the wisdom of tradition with the needs of today, we hold ourselves to a high standard of education for every child of Bishnugarh.',
@@ -63,13 +82,13 @@ export const PEOPLE = {
       name: 'Aradhana Kumari',
       role: 'English · Counsellor and wellness teacher',
       qual: 'M.A., B.Ed. · 5 years of teaching',
-      photo: `${OLD}/uploads/teacher/teacher_1721651585_teacher_1641477789_DSC_5708.jpg`,
+      photo: photo('aradhana', [384], 384, 446, 'Aradhana Kumari speaking at a school function'),
     },
     {
       name: 'Anikesh Kumar',
       role: 'Teacher',
       qual: 'M.Sc., B.Ed.',
-      photo: `${OLD}/uploads/teacher/teacher_1634916515_IMG_20161025_135341.jpg`,
+      photo: photo('anikesh', [384], 384, 446, 'Anikesh Kumar'),
     },
     { name: 'Binod Kumar Sinha', role: 'Special educator', qual: '', photo: null },
   ],
@@ -77,7 +96,7 @@ export const PEOPLE = {
 };
 
 export const VISION =
-  'A strong young generation with a healthy body, a trained mind, good habits and an integrated personality — capable of a full, purposeful and noble life.';
+  'A strong young generation with a healthy body, a trained mind, good habits and an integrated personality, capable of a full, purposeful and noble life.';
 
 export const MISSION =
   'To shape problem solvers, skilled users of technology, effective communicators and lifelong learners, through challenging experiences in a safe, caring, supportive and cooperative setting that prepares them for a competitive world.';
@@ -98,19 +117,134 @@ export const UNIFORM = {
     'White checked skirt, white shirt, black shoes, white hair band, brown socks (leggings in winter), belt and ID card.',
   boys: 'White shirt, brown checked full pants, black shoes, grey socks, belt and ID card.',
   winter: 'Brown sweater; scarves for girls and caps for boys.',
-  note: 'Monday to Saturday, Classes I–VIII.',
+  note: 'Monday to Saturday, Classes I to VIII.',
 };
 
-export const GALLERY = [
-  'client_1637323414_1.jpg',
-  'client_1637323429_2.jpg',
-  'client_1637323440_3.jpg',
-  'client_1637323451_4.jpg',
-  'client_1637323680_5.jpg',
-  'client_1643291405_IMG-20211204-WA0056.jpg',
-  'client_1643291449_IMG-20211204-WA0078.jpg',
-  'client_1643291491_IMG-20211204-WA0062.jpg',
-].map((f) => `${OLD}/uploads/gallery/${f}`);
+export const PHOTOS = {
+  assembly: photo(
+    'assembly',
+    [1600, 800],
+    1600,
+    774,
+    'Students in white and brown uniform lined up on the school ground for morning assembly',
+  ),
+  assembly2: photo(
+    'assembly-2',
+    [1600, 800],
+    1600,
+    774,
+    'Morning assembly in front of the school building',
+  ),
+  building: photo(
+    'building',
+    [1280, 800],
+    1280,
+    853,
+    'The two-storey school building in green and blue',
+  ),
+  gate: photo('gate', [1280, 800], 1280, 720, 'The school gate on Block Road, Chedra'),
+  library: photo(
+    'library',
+    [1280, 800],
+    1280,
+    853,
+    'The library, with book shelves and long reading tables',
+  ),
+  computerLab: photo('computer-lab', [1280, 800], 1280, 853, 'The computer laboratory'),
+  scienceLab: photo(
+    'science-lab',
+    [1280, 800],
+    1280,
+    853,
+    'The science laboratory, with a skeleton model and specimens',
+  ),
+  staff: photo(
+    'staff',
+    [1066, 800],
+    1066,
+    480,
+    'Teachers and staff of the school together on the ground',
+  ),
+};
+
+/** Pre-primary to secondary. */
+export const STAGES = [
+  {
+    name: 'Pre-primary',
+    classes: 'LKG and UKG',
+    text: 'Play, stories, rhymes and first letters and numbers.',
+  },
+  {
+    name: 'Primary',
+    classes: 'Classes I to V',
+    text: 'Reading, writing, numbers and curiosity about the world.',
+  },
+  {
+    name: 'Middle',
+    classes: 'Classes VI to VIII',
+    text: 'Subjects in depth, laboratories, computers and projects.',
+  },
+  {
+    name: 'Secondary',
+    classes: 'Classes IX and X',
+    text: 'Preparation for the CBSE Class X board examination.',
+  },
+];
+
+export const FACILITIES = [
+  {
+    name: 'Library',
+    text: 'Shelves of books and long tables for quiet reading.',
+    photo: PHOTOS.library,
+  },
+  {
+    name: 'Computer laboratory',
+    text: 'Computers with internet for hands-on lessons.',
+    photo: PHOTOS.computerLab,
+  },
+  {
+    name: 'Science laboratory',
+    text: 'Models, specimens and benches for practical work.',
+    photo: PHOTOS.scienceLab,
+  },
+  {
+    name: 'Playground',
+    text: 'A big ground for assembly and games, with play equipment.',
+    photo: PHOTOS.assembly2,
+  },
+];
+
+/** Classes a new student can join (Class X is not open for admission). */
+export const ADMISSION_CLASSES = [
+  'LKG',
+  'UKG',
+  'Class I',
+  'Class II',
+  'Class III',
+  'Class IV',
+  'Class V',
+  'Class VI',
+  'Class VII',
+  'Class VIII',
+  'Class IX',
+];
+
+export const ADMISSION_STEPS = [
+  ['Send an enquiry', 'Fill in the form or call the office. We call you back.'],
+  ['Collect the form', 'Get the prospectus and admission form from the school office.'],
+  ['Submit within two days', 'Return the filled form with the required documents.'],
+] as const;
+
+export const NAV = [
+  { href: '/about', label: 'About' },
+  { href: '/academics', label: 'Academics' },
+  { href: '/campus', label: 'Campus' },
+  { href: '/admissions', label: 'Admissions' },
+  { href: '/contact', label: 'Contact' },
+];
+
+/** ERP sign-in for parents and staff; the link is shown only when this is set. */
+export const ERP_LOGIN_URL = process.env.NEXT_PUBLIC_ERP_URL ?? '';
 
 const PD = `${OLD}/uploads/pd`;
 export const DISCLOSURE = {
@@ -145,220 +279,7 @@ export const DISCLOSURE = {
     ['Fee structure', `${PD}/1779202515_Fee%20structure.pdf`],
     ['Annual academic calendar', `${PD}/1779203598_annual%20calendar.pdf`],
     ['School Management Committee', `${PD}/1691168795_SMC.pdf`],
-    ['Parent–Teacher Association', `${PD}/1779202541_PTA.pdf`],
+    ['Parent Teacher Association', `${PD}/1779202541_PTA.pdf`],
     ['Board results (last 3 years)', `${PD}/1779202593_3%20year%20result.pdf`],
   ] as Array<[string, string]>,
 };
-
-export type Category = 'About' | 'People' | 'Learning' | 'Visit';
-export const CATEGORIES: Category[] = ['About', 'People', 'Learning', 'Visit'];
-
-/** The twelve books that orbit the headline: one chapter of the school each. */
-export interface Chapter {
-  id: string;
-  title: string;
-  by: string;
-  cat: Category;
-  meta: Array<[string, string]>;
-  note: string;
-  /** Section of the page with the full chapter. */
-  section: string;
-  cover: { bg: string; spine: string; end: string; ink: string; photo?: string; pattern?: 'check' };
-  /** Big line on the cover. */
-  mark: string;
-}
-
-export const CHAPTERS: Chapter[] = [
-  {
-    id: 'school',
-    title: 'Our School',
-    by: 'Chedra, Bishnugarh',
-    cat: 'About',
-    meta: [
-      ['Board', 'CBSE'],
-      ['Classes', 'LKG–X'],
-      ['Affiliation', '3430627'],
-    ],
-    note: 'Value-based education rooted in our Vedic heritage, in step with modern learning — for the children of Bishnugarh and Hazaribag.',
-    section: 'about',
-    cover: { bg: '#7a1f1f', spine: '#5c1616', end: '#f4e3c3', ink: '#f6ead2', photo: SCHOOL.logo },
-    mark: 'Adarsh D.A.V.',
-  },
-  {
-    id: 'motto',
-    title: 'Love, Truth & Joy',
-    by: 'Our motto',
-    cat: 'About',
-    meta: [
-      ['Love', 'for all'],
-      ['Truth', 'always'],
-      ['Joy', 'in learning'],
-    ],
-    note: 'Three words every student and teacher carries into the day, striving for excellence in everything we do.',
-    section: 'about',
-    cover: { bg: '#e8742a', spine: '#c25a18', end: '#141414', ink: '#141414' },
-    mark: 'Love · Truth · Joy',
-  },
-  {
-    id: 'vision',
-    title: 'Vision & Mission',
-    by: 'Why we teach',
-    cat: 'About',
-    meta: [
-      ['Body', 'healthy'],
-      ['Mind', 'trained'],
-      ['Life', 'purposeful'],
-    ],
-    note: VISION,
-    section: 'about',
-    cover: { bg: '#efe6d4', spine: '#1d3f8a', end: '#e8742a', ink: '#1d3f8a' },
-    mark: 'Vision',
-  },
-  {
-    id: 'principal',
-    title: 'Principal’s Message',
-    by: 'Mr. Digvijay Narayan',
-    cat: 'People',
-    meta: [
-      ['Role', 'Principal'],
-      ['Degrees', 'M.A., B.Ed.'],
-      ['Call', '98359 09127'],
-    ],
-    note: PEOPLE.principal.message[0]!,
-    section: 'leaders',
-    cover: {
-      bg: '#1f4a3a',
-      spine: '#163629',
-      end: '#efe6d4',
-      ink: '#f4f1ea',
-      photo: PEOPLE.principal.photo,
-    },
-    mark: 'Principal',
-  },
-  {
-    id: 'secretary',
-    title: 'Secretary’s Message',
-    by: 'Krishna Rana',
-    cat: 'People',
-    meta: [
-      ['Role', 'Secretary'],
-      ['Roots', 'Vedic'],
-      ['Outlook', 'Modern'],
-    ],
-    note: PEOPLE.secretary.message[0]!,
-    section: 'leaders',
-    cover: {
-      bg: '#6b4a2f',
-      spine: '#4f3622',
-      end: '#e9b949',
-      ink: '#f4f1ea',
-      photo: PEOPLE.secretary.photo,
-    },
-    mark: 'Secretary',
-  },
-  {
-    id: 'teachers',
-    title: 'Our Teachers',
-    by: '24 teachers',
-    cat: 'People',
-    meta: [
-      ['TGT', '14'],
-      ['PRT', '10'],
-      ['Counsellor', '1'],
-    ],
-    note: 'Trained graduate and primary teachers, a special educator and a counsellor and wellness teacher, for every child’s mind and wellbeing.',
-    section: 'leaders',
-    cover: { bg: '#e9b949', spine: '#c99a2e', end: '#141414', ink: '#141414' },
-    mark: '24',
-  },
-  {
-    id: 'academics',
-    title: 'Academics',
-    by: 'LKG to Class X',
-    cat: 'Learning',
-    meta: [
-      ['Board', 'CBSE'],
-      ['From', 'LKG'],
-      ['To', 'Class X'],
-    ],
-    note: 'From the first day of LKG to the Class X board exam, a CBSE curriculum taught with creativity, observation and knowledge in balance.',
-    section: 'academics',
-    cover: { bg: '#1d3f8a', spine: '#152f68', end: '#f4f1ea', ink: '#f4f1ea' },
-    mark: 'LKG → X',
-  },
-  {
-    id: 'rules',
-    title: 'School Rules',
-    by: 'Discipline with care',
-    cat: 'Learning',
-    meta: [
-      ['Diary', 'daily'],
-      ['Phones', 'not allowed'],
-      ['Assembly', 'on time'],
-    ],
-    note: 'Order, silence in movement, clean uniform and no mobile phones — simple rules that keep every day calm and safe.',
-    section: 'rules',
-    cover: { bg: '#ecebe6', spine: '#cfccc4', end: '#7a1f1f', ink: '#7a1f1f' },
-    mark: 'Rules',
-  },
-  {
-    id: 'uniform',
-    title: 'Uniform',
-    by: 'White & brown check',
-    cat: 'Learning',
-    meta: [
-      ['Shirt', 'white'],
-      ['Check', 'brown'],
-      ['Winter', 'brown sweater'],
-    ],
-    note: `${UNIFORM.boys} ${UNIFORM.girls}`,
-    section: 'rules',
-    cover: { bg: '#8a5a3b', spine: '#6b4429', end: '#f4f1ea', ink: '#f4f1ea', pattern: 'check' },
-    mark: 'Uniform',
-  },
-  {
-    id: 'campus',
-    title: 'The Campus',
-    by: '12,342 m² on Block Road',
-    cat: 'Visit',
-    meta: [
-      ['Area', '12,342 m²'],
-      ['Rooms', '25'],
-      ['Labs', '3'],
-    ],
-    note: 'A large, secure campus with 25 classrooms, three laboratories including computers, internet, and a big playground with play equipment.',
-    section: 'campus',
-    cover: { bg: '#2f5d50', spine: '#234539', end: '#e9b949', ink: '#f4f1ea', photo: GALLERY[0] },
-    mark: 'Campus',
-  },
-  {
-    id: 'gallery',
-    title: 'Life at School',
-    by: 'Gallery',
-    cat: 'Visit',
-    meta: [
-      ['Photos', '8'],
-      ['Events', 'all year'],
-      ['Joy', 'daily'],
-    ],
-    note: 'Assemblies, functions, games and friendships — a few moments from life at Adarsh D.A.V.',
-    section: 'gallery',
-    cover: { bg: '#c2410c', spine: '#9a330a', end: '#f4e3c3', ink: '#f4f1ea', photo: GALLERY[5] },
-    mark: 'Gallery',
-  },
-  {
-    id: 'admissions',
-    title: 'Admissions Open',
-    by: 'LKG to Class IX',
-    cat: 'Visit',
-    meta: [
-      ['Classes', 'LKG–IX'],
-      ['Forms', 'at the office'],
-      ['Enquire', 'online'],
-    ],
-    note: 'Send an enquiry here or visit the office for the prospectus and form; submit it with the documents within two days.',
-    section: 'admissions',
-    cover: { bg: '#141414', spine: '#000000', end: '#e9b949', ink: '#e9b949' },
-    mark: 'Admissions',
-  },
-];

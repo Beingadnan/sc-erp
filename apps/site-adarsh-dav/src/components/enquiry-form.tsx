@@ -1,27 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { SCHOOL } from '@/content';
-
-const CLASSES = [
-  'LKG',
-  'UKG',
-  'Class I',
-  'Class II',
-  'Class III',
-  'Class IV',
-  'Class V',
-  'Class VI',
-  'Class VII',
-  'Class VIII',
-  'Class IX',
-];
+import { ADMISSION_CLASSES, SCHOOL } from '@/content';
 
 /**
  * Admission enquiry. Posts to the school's ERP (public endpoint, same origin through this site's
  * proxy), where it appears under Admissions → Inquiries for the office to call back.
  */
-export function EnquiryForm() {
+export function EnquiryForm({ defaultClass = '' }: { defaultClass?: string }) {
   const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle');
   const [error, setError] = useState<string | null>(null);
   const [fields, setFields] = useState<Record<string, string>>({});
@@ -77,7 +63,7 @@ export function EnquiryForm() {
       <div className="form-done" role="status">
         <p className="big">Thank you.</p>
         <p>The school office will call you back. You can also call {SCHOOL.phones[0]}.</p>
-        <button type="button" className="pill" onClick={() => setState('idle')}>
+        <button type="button" className="btn btn-quiet" onClick={() => setState('idle')}>
           Send another enquiry
         </button>
       </div>
@@ -114,9 +100,9 @@ export function EnquiryForm() {
       </label>
       <label>
         <span>Class</span>
-        <select name="classSought" defaultValue="">
+        <select name="classSought" defaultValue={defaultClass}>
           <option value="">Choose…</option>
-          {CLASSES.map((c) => (
+          {ADMISSION_CLASSES.map((c) => (
             <option key={c}>{c}</option>
           ))}
         </select>
@@ -141,11 +127,8 @@ export function EnquiryForm() {
           {error}
         </p>
       )}
-      <button type="submit" className="cta wide" disabled={state === 'sending'}>
+      <button type="submit" className="btn btn-accent btn-lg wide" disabled={state === 'sending'}>
         {state === 'sending' ? 'Sending…' : 'Send enquiry'}
-        <svg viewBox="0 0 24 24" aria-hidden>
-          <path d="M5 12h14M13 6l6 6-6 6" />
-        </svg>
       </button>
     </form>
   );

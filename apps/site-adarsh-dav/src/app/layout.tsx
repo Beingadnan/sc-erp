@@ -1,35 +1,49 @@
 import type { Metadata, Viewport } from 'next';
+import { Figtree, Urbanist } from 'next/font/google';
 import type { ReactNode } from 'react';
-import '@fontsource-variable/inter';
-import '@fontsource-variable/inter-tight';
 import './globals.css';
+import { SiteFooter } from '@/components/site-footer';
+import { SiteHeader } from '@/components/site-header';
 import { SCHOOL } from '@/content';
+
+// Fonts are downloaded at build time and served from this site (no request to Google from visitors).
+const display = Urbanist({
+  subsets: ['latin'],
+  weight: ['600', '700', '800'],
+  variable: '--f-display',
+});
+const body = Figtree({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--f-body' });
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.adarshdav.com';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: `${SCHOOL.name}, Bishnugarh — CBSE school, LKG to Class X`,
+  title: {
+    default: `${SCHOOL.name}, Bishnugarh: CBSE school, LKG to Class X`,
+    template: `%s · ${SCHOOL.name}`,
+  },
   description: `${SCHOOL.name}, Chedra, Bishnugarh (Hazaribag, Jharkhand). CBSE affiliated (No. ${SCHOOL.affiliationNo}), LKG to Class X. Value-based education rooted in Vedic heritage. Admissions open.`,
   alternates: { canonical: '/' },
   openGraph: {
     type: 'website',
+    siteName: SCHOOL.name,
     title: SCHOOL.name,
-    description: `CBSE school in Bishnugarh, Hazaribag — LKG to Class X. Motto: ${SCHOOL.motto}.`,
+    description: `CBSE school in Bishnugarh, Hazaribag. LKG to Class X. Motto: ${SCHOOL.motto}.`,
     url: SITE,
-    images: [{ url: SCHOOL.logo }],
+    images: [{ url: '/photos/assembly-1600.webp', width: 1600, height: 774 }],
   },
-  icons: { icon: SCHOOL.logo },
+  icons: { icon: SCHOOL.emblem },
 };
 
-export const viewport: Viewport = { themeColor: '#f4f1ea' };
+export const viewport: Viewport = { themeColor: '#fdbb16' };
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'School',
   name: SCHOOL.name,
   url: SITE,
-  logo: SCHOOL.logo,
+  logo: `${SITE}${SCHOOL.emblem}`,
+  image: `${SITE}/photos/building-1280.webp`,
   email: SCHOOL.emails[0],
   telephone: SCHOOL.phones[0],
   address: {
@@ -45,9 +59,14 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body>
-        {children}
+        <a className="skip" href="#main">
+          Skip to content
+        </a>
+        <SiteHeader />
+        <main id="main">{children}</main>
+        <SiteFooter />
         <script
           type="application/ld+json"
           // JSON from our own constants only.
