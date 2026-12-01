@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     title: SCHOOL.name,
     description: `CBSE school in Bishnugarh, Hazaribag. LKG to Class X. Motto: ${SCHOOL.motto}.`,
     url: SITE,
-    images: [{ url: '/photos/assembly-1600.webp', width: 1600, height: 774 }],
+    images: [{ url: '/photos/campus-assembly-1672.webp', width: 1672, height: 941 }],
   },
   icons: { icon: SCHOOL.emblem },
 };
@@ -43,7 +43,7 @@ const jsonLd = {
   name: SCHOOL.name,
   url: SITE,
   logo: `${SITE}${SCHOOL.emblem}`,
-  image: `${SITE}/photos/building-1280.webp`,
+  image: `${SITE}/photos/campus-courtyard-1537.webp`,
   email: SCHOOL.emails[0],
   telephone: SCHOOL.phones[0],
   address: {

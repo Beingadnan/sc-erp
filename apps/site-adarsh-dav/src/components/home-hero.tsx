@@ -86,10 +86,10 @@ export function HomeHero() {
             </Link>
             <img
               className="fy-card-img"
-              src={`${PHOTOS.library.src}-800.webp`}
+              src={`${PHOTOS.assembly.src}-900.webp`}
               alt=""
-              width={800}
-              height={533}
+              width={900}
+              height={507}
             />
           </li>
           <li className="fy-card fy-card-3">
@@ -101,10 +101,10 @@ export function HomeHero() {
             </Link>
             <img
               className="fy-card-img"
-              src={`${PHOTOS.building.src}-800.webp`}
+              src={`${PHOTOS.building.src}-900.webp`}
               alt="The school building on Block Road"
-              width={800}
-              height={533}
+              width={900}
+              height={599}
               fetchPriority="high"
             />
           </li>

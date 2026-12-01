@@ -533,6 +533,184 @@ h3 {
   font-weight: 600;
   font-size: var(--text-sm);
 }
+.cc-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: zoom-in;
+}
+.cc-open:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 4px;
+}
+/* A gentle float, each card on its own beat, so the fan feels alive at rest. */
+.cc-card figure {
+  animation: cc-float 6s var(--ease-in-out) infinite alternate;
+}
+.cc-card:nth-child(2) figure {
+  animation-delay: -1.5s;
+}
+.cc-card:nth-child(3) figure {
+  animation-delay: -3s;
+}
+.cc-card:nth-child(4) figure {
+  animation-delay: -4.5s;
+}
+.cc-card:nth-child(5) figure {
+  animation-delay: -2.2s;
+}
+@keyframes cc-float {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -8px;
+  }
+}
+.cc-card:hover figure {
+  animation-play-state: paused;
+}
+
+/* The popup. */
+.cc-box {
+  width: fit-content;
+  max-width: none;
+  height: fit-content;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-white-ink);
+  overflow: visible;
+}
+.cc-box::backdrop {
+  background: var(--color-scrim);
+  animation: cc-fade 360ms var(--ease-out) both;
+}
+.cc-box.is-closing::backdrop {
+  animation: cc-fade-out 380ms var(--ease-in) both;
+}
+@keyframes cc-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes cc-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+.cc-box-inner {
+  position: relative;
+}
+.cc-box-img {
+  display: block;
+  width: auto;
+  max-width: min(92vw, 1200px);
+  height: auto;
+  max-height: calc(100svh - 160px);
+  border-radius: 18px;
+  box-shadow: var(--shadow-photo);
+  transform-origin: 50% 50%;
+}
+.cc-box-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+  animation: cc-rise 420ms var(--ease-out) 200ms both;
+}
+.cc-box.is-closing .cc-box-bar,
+.cc-box.is-closing .cc-close {
+  animation: cc-fade-out 160ms var(--ease-in) both;
+}
+@keyframes cc-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.cc-box-cap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.cc-box-cap span {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--color-glass-ink-2);
+}
+.cc-box-nav {
+  display: flex;
+  gap: var(--space-xs);
+}
+.cc-round {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border: var(--rule-hair) solid var(--color-glass-edge);
+  border-radius: var(--radius-pill);
+  background: var(--color-glass);
+  color: var(--color-white-ink);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+}
+.cc-round:hover {
+  background: var(--color-glass-hover);
+}
+.cc-round:active {
+  transform: scale(0.94);
+}
+.cc-round:focus-visible {
+  outline: 3px solid var(--color-focus-on-dark);
+  outline-offset: 2px;
+}
+.cc-round svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cc-close {
+  position: absolute;
+  top: -18px;
+  right: -18px;
+  background: var(--color-white-ink);
+  color: var(--color-ink);
+  border-color: transparent;
+  box-shadow: var(--shadow-lift);
+  animation: cc-pop 360ms var(--ease-out) 240ms both;
+}
+.cc-close:hover {
+  background: var(--color-accent);
+}
+@keyframes cc-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
 /* The fan opens from a stack as the section scrolls in (supported browsers, motion allowed). */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
@@ -788,7 +966,7 @@ h3 {
 .kv a {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  min-height: 44px;
   font-weight: 600;
 }
 
@@ -1068,6 +1246,7 @@ h3 {
   margin-top: var(--space-lg);
 }
 .tour-arrow {
+  flex: none;
   display: grid;
   place-items: center;
   width: 44px;
@@ -1444,6 +1623,7 @@ h3 {
   margin-bottom: var(--space-lg);
 }
 .form {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--space-md);
@@ -1513,11 +1693,18 @@ h3 {
   font-size: var(--text-md);
   color: var(--color-ink-2);
 }
-.hp {
+.form .hp {
   position: absolute;
-  left: -9999px;
+  top: 0;
+  left: 0;
   width: 1px;
   height: 1px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .form-error {
   padding: var(--space-sm) var(--space-md);
@@ -1804,6 +1991,13 @@ h3 {
   .hdr .btn-accent {
     display: none;
   }
+  .cc-close {
+    top: var(--space-xs);
+    right: var(--space-xs);
+  }
+  .cc-box-img {
+    max-height: calc(100svh - 200px);
+  }
   /* Phones: the photos become a row to swipe. */
   .cc-fan {
     justify-content: flex-start;
@@ -1821,9 +2015,9 @@ h3 {
     animation: none;
     scroll-snap-align: center;
   }
-  /* Phones: a smaller fan under the text. */
+  /* Phones: the cards fan downwards so each title and arrow stays readable. */
   .fy-fan {
-    height: 470px;
+    height: 560px;
   }
   .fy-card {
     padding: var(--space-md);
@@ -1832,21 +2026,37 @@ h3 {
     font-size: var(--text-xl);
   }
   .fy-card-1 {
-    width: 62%;
-    height: 220px;
-    transform: rotate(10deg);
+    top: 0;
+    right: 2%;
+    left: auto;
+    width: 88%;
+    height: 230px;
+    transform: rotate(4deg);
   }
   .fy-card-2 {
-    top: 90px;
-    left: 0;
-    width: 60%;
-    height: 330px;
-    transform: rotate(-8deg);
+    top: 140px;
+    left: 2%;
+    width: 88%;
+    height: 230px;
+    transform: rotate(-4deg);
+  }
+  .fy-card-2 .fy-card-img {
+    display: none;
   }
   .fy-card-3 {
-    top: 150px;
-    width: 62%;
-    height: 310px;
+    top: 280px;
+    right: 2%;
+    width: 88%;
+    height: 270px;
+  }
+  .fy-card-3 .fy-card-img {
+    height: 45%;
+  }
+  .fy-card-1:hover {
+    transform: rotate(4deg) translateY(-4px);
+  }
+  .fy-card-2:hover {
+    transform: rotate(-4deg) translateY(-4px);
   }
   .fy-arrow {
     top: var(--space-md);

@@ -83,6 +83,8 @@
   --rule-hair: 1px;
   --shadow-card: 0 1px 2px oklch(23% 0.035 252 / 0.06), 0 12px 32px oklch(23% 0.035 252 / 0.07);
   --header-h: 72px;
+  --color-scrim: oklch(14% 0.025 252 / 0.92);
+  --shadow-photo: 0 30px 80px oklch(10% 0.02 252 / 0.45);
   --shadow-lift: 0 18px 40px oklch(23% 0.035 252 / 0.12);
   --tracking-display: -0.035em;
 }
