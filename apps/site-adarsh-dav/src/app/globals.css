@@ -1400,6 +1400,46 @@ h3 {
   }
 }
 
+/* Short laptop screens: keep the whole tour card on screen. */
+@media (min-width: 62.01rem) and (max-height: 760px) {
+  .tour {
+    min-height: max(520px, calc(100svh - var(--header-h)));
+  }
+  .tour-grid {
+    padding-block: var(--space-lg);
+  }
+  .tour-card {
+    padding: var(--space-md) var(--space-lg);
+  }
+  .tour-now {
+    min-height: 0;
+    margin-top: var(--space-xs);
+  }
+  .tour-fig {
+    font-size: 2.75rem;
+  }
+  .tour-fig-word {
+    font-size: 2rem;
+  }
+  .tour-places,
+  .tour-facts {
+    margin-top: var(--space-md);
+    padding-top: var(--space-md);
+  }
+  .tour-places button {
+    min-height: 36px;
+  }
+  .tour-facts {
+    display: none;
+  }
+  .tour-actions {
+    margin-top: var(--space-md);
+  }
+  .tour-h {
+    font-size: clamp(3.5rem, 6.5vw, 5.5rem);
+  }
+}
+
 @media (max-width: 62rem) {
   .tour-grid,
   .see {
