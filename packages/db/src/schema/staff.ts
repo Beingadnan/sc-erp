@@ -32,6 +32,13 @@ export const staffProfiles = pgTable(
     employeeCode: text('employee_code'),
     phone: text('phone'),
     joinedOn: date('joined_on'),
+    /** Last working day, for pay worked out to the day. */
+    leftOn: date('left_on'),
+    /** For the salary bank-transfer sheet. */
+    bankName: text('bank_name').notNull().default(''),
+    bankAccount: text('bank_account').notNull().default(''),
+    bankIfsc: text('bank_ifsc').notNull().default(''),
+    pan: text('pan'),
     ...timestamps,
   },
   (t) => [

@@ -20,6 +20,15 @@ export const SYSTEM_ACCOUNTS = [
   { key: 'late_fee_income', code: '4900', name: 'Late fee income', type: 'income' },
   { key: 'concessions', code: '5100', name: 'Concessions and waivers', type: 'expense' },
   { key: 'gateway_charges', code: '5200', name: 'Payment gateway charges', type: 'expense' },
+  { key: 'salaries', code: '5300', name: 'Salaries and wages', type: 'expense' },
+  { key: 'employer_contributions', code: '5310', name: 'Employer PF and ESI', type: 'expense' },
+  { key: 'salary_payable', code: '2400', name: 'Salaries payable', type: 'liability' },
+  {
+    key: 'salary_deductions',
+    code: '2410',
+    name: 'PF, ESI, tax and other salary deductions payable',
+    type: 'liability',
+  },
 ] as const;
 export type SystemAccount = (typeof SYSTEM_ACCOUNTS)[number]['key'];
 

@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import {
+  Banknote,
   CalendarCheck,
   ClipboardList,
   Wallet,
@@ -237,6 +238,22 @@ export const MODULES: NavModule[] = [
     ],
   },
   {
+    key: 'payroll',
+    label: 'Payroll',
+    icon: Banknote,
+    group: 'money',
+    pages: [
+      { href: '/payroll', label: 'Payrolls', permission: ['payroll.manage', 'payroll.approve'] },
+      { href: '/payroll/staff', label: 'Salaries & bank details', permission: 'payroll.manage' },
+      {
+        href: '/payroll/settings',
+        label: 'Payroll settings',
+        permission: 'payroll.manage',
+        setup: true,
+      },
+    ],
+  },
+  {
     key: 'staff',
     label: 'Staff',
     icon: UserCheck,
@@ -245,6 +262,8 @@ export const MODULES: NavModule[] = [
       { href: '/staff/me', label: 'My day & leave' },
       { href: '/staff/tasks', label: 'Tasks' },
       { href: '/staff/claims', label: 'Expense claims' },
+      { href: '/staff/payslips', label: 'My payslips' },
+      { href: '/staff/overtime', label: 'Overtime' },
       { href: '/staff/attendance', label: 'Staff attendance', permission: 'staff.attendance' },
       { href: '/staff/leave', label: 'Staff leave', permission: 'staff.leave' },
     ],

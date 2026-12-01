@@ -351,6 +351,20 @@
       "when": 1796121246772,
       "tag": "0049_expenses_security",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1796122205257,
+      "tag": "0050_payroll",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1796122206888,
+      "tag": "0051_payroll_security",
+      "breakpoints": true
     }
   ]
 }
