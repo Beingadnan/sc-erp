@@ -225,28 +225,50 @@ h3 {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: linear-gradient(
-    to bottom,
-    var(--color-sky) 0,
-    var(--color-sky) 26%,
-    var(--color-cream) 26%
-  );
+  background: var(--color-cream);
+}
+.fy-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 70% 40%;
+}
+/* A light wash: solid cream behind the text, the photo showing through behind the cards. */
+.fy::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to top, var(--color-cream) 0%, transparent 16%),
+    linear-gradient(
+      to right,
+      var(--color-cream) 0%,
+      color-mix(in oklab, var(--color-cream) 96%, transparent) 36%,
+      color-mix(in oklab, var(--color-cream) 60%, transparent) 60%,
+      color-mix(in oklab, var(--color-cream) 30%, transparent) 100%
+    );
 }
 .fy-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--space-2xl);
   align-items: center;
-  min-height: min(760px, calc(100svh - var(--header-h)));
-  padding-block: var(--space-2xl);
+  height: calc(100svh - var(--header-h));
+  min-height: 520px;
+  max-height: 860px;
+  padding-block: clamp(var(--space-lg), 3.5svh, var(--space-2xl));
 }
 .fy-text {
-  padding-top: var(--space-3xl);
+  padding-top: 0;
 }
 .fy-h {
   display: flex;
   flex-direction: column;
-  font-size: clamp(2.75rem, 4.8vw, 4.5rem);
+  font-size: clamp(2.5rem, min(4.8vw, 7.6svh), 4.5rem);
   line-height: 1.04;
   letter-spacing: -0.035em;
 }
@@ -258,7 +280,7 @@ h3 {
   letter-spacing: -0.045em;
 }
 .fy-p {
-  margin-top: var(--space-md);
+  margin-top: clamp(var(--space-xs), 1.8svh, var(--space-md));
   font-size: var(--text-lead);
   color: var(--color-ink-2);
   max-width: 34ch;
@@ -268,7 +290,7 @@ h3 {
   align-items: center;
   gap: var(--space-xs);
   max-width: 460px;
-  margin-top: var(--space-xl);
+  margin-top: clamp(var(--space-md), 3.6svh, var(--space-xl));
   padding: var(--space-2xs);
   border-radius: var(--radius-pill);
   background: var(--color-paper-3);
@@ -329,10 +351,11 @@ h3 {
 .fy-stats {
   display: inline-grid;
   grid-template-columns: repeat(3, auto);
-  margin: var(--space-2xl) 0 0;
-  padding: var(--space-md) var(--space-xs);
+  margin: clamp(var(--space-md), 4.5svh, var(--space-2xl)) 0 0;
+  padding: clamp(var(--space-xs), 1.6svh, var(--space-md)) var(--space-xs);
   border: 1.5px solid var(--color-rule);
   border-radius: var(--radius-card);
+  background: color-mix(in oklab, var(--color-cream) 70%, transparent);
 }
 .fy-stats div {
   display: flex;
@@ -358,17 +381,19 @@ h3 {
 
 .fy-fan {
   position: relative;
-  height: 600px;
+  height: min(600px, calc(100svh - var(--header-h) - 7svh));
+  min-height: 440px;
   margin: 0;
   padding: 0;
   list-style: none;
+  container-type: size;
 }
 .fy-card {
   position: absolute;
   display: flex;
   flex-direction: column;
   gap: var(--space-3xs);
-  padding: var(--space-lg);
+  padding: 4cqh;
   border-radius: 28px;
   overflow: hidden;
   color: var(--color-ink);
@@ -378,11 +403,12 @@ h3 {
 .fy-card p {
   color: var(--color-ink-2);
   font-weight: 500;
+  font-size: clamp(0.875rem, 2.8cqh, 1.0625rem);
 }
 .fy-card-h {
   max-width: 11ch;
   margin-bottom: var(--space-xs);
-  font-size: var(--text-2xl);
+  font-size: clamp(1.25rem, 5.2cqh, 1.953rem);
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.05;
@@ -390,24 +416,24 @@ h3 {
 .fy-card-1 {
   top: 0;
   right: 0;
-  width: 330px;
-  height: 290px;
+  width: 55cqh;
+  height: 48.3cqh;
   background: var(--color-peach);
   transform: rotate(14deg);
 }
 .fy-card-2 {
-  top: 120px;
+  top: 20cqh;
   left: 4%;
-  width: 320px;
-  height: 440px;
+  width: 53.3cqh;
+  height: 73.3cqh;
   background: var(--color-mint);
   transform: rotate(-11deg);
 }
 .fy-card-3 {
-  top: 200px;
+  top: 33.3cqh;
   right: 2%;
-  width: 340px;
-  height: 400px;
+  width: 56.7cqh;
+  height: 66.7cqh;
   background: var(--color-sky-card);
 }
 .fy-card-1:hover {
@@ -421,13 +447,13 @@ h3 {
 }
 .fy-arrow {
   position: absolute;
-  top: var(--space-lg);
-  right: var(--space-lg);
+  top: 4cqh;
+  right: 4cqh;
   z-index: 2;
   display: grid;
   place-items: center;
-  width: 60px;
-  height: 60px;
+  width: max(44px, 10cqh);
+  height: max(44px, 10cqh);
   border-radius: var(--radius-pill);
   background: var(--color-ink);
   color: var(--color-white-ink);
@@ -1875,23 +1901,27 @@ h3 {
 }
 
 @media (max-width: 62rem) {
-  .fy {
+  .fy::before {
     background: linear-gradient(
       to bottom,
-      var(--color-sky) 0,
-      var(--color-sky) 120px,
-      var(--color-cream) 120px
+      color-mix(in oklab, var(--color-cream) 78%, transparent) 0%,
+      color-mix(in oklab, var(--color-cream) 90%, transparent) 45%,
+      var(--color-cream) 100%
     );
   }
   .fy-grid {
     grid-template-columns: minmax(0, 1fr);
+    height: auto;
     min-height: 0;
+    max-height: none;
+    padding-block: var(--space-xl);
   }
   .fy-text {
-    padding-top: calc(120px - var(--space-2xl) + var(--space-xl));
+    padding-top: var(--space-xl);
   }
   .fy-fan {
     width: min(100%, 560px);
+    height: 600px;
     margin-inline: auto;
   }
   .stage-grid {
@@ -2018,6 +2048,7 @@ h3 {
   /* Phones: the cards fan downwards so each title and arrow stays readable. */
   .fy-fan {
     height: 560px;
+    min-height: 0;
   }
   .fy-card {
     padding: var(--space-md);

@@ -19,6 +19,16 @@ function GoIcon() {
 export function HomeHero() {
   return (
     <section className="fy" aria-labelledby="hero-h">
+      <img
+        className="fy-bg"
+        src="/photos/campus-arrival-1672.webp"
+        srcSet="/photos/campus-arrival-900.webp 900w, /photos/campus-arrival-1672.webp 1672w"
+        sizes="100vw"
+        width={1672}
+        height={941}
+        alt=""
+        fetchPriority="high"
+      />
       <div className="container fy-grid">
         <div className="fy-text">
           <h1 id="hero-h" className="fy-h">
@@ -105,7 +115,6 @@ export function HomeHero() {
               alt="The school building on Block Road"
               width={900}
               height={599}
-              fetchPriority="high"
             />
           </li>
         </ul>
