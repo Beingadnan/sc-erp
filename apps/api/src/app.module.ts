@@ -110,6 +110,9 @@ import {
 } from './documents/documents.controllers.js';
 import { DocumentThemeService } from './documents/theme.service.js';
 import { StaffController } from './staff/staff.controllers.js';
+import { ExpensesController } from './expenses/expenses.controllers.js';
+import { ExpensesService } from './expenses/expenses.service.js';
+import { CashService } from './expenses/cash.service.js';
 import { StaffAttendanceService } from './staff/staff-attendance.service.js';
 import { StaffLeaveService } from './staff/staff-leave.service.js';
 import { StaffTasksService } from './staff/staff-tasks.service.js';
@@ -179,6 +182,7 @@ export class AppModule implements NestModule {
         ExamExtrasController,
         DocumentThemeController,
         StaffController,
+        ExpensesController,
         SchoolDocumentsController,
         PublicVerifyController,
         ExamsController,
@@ -243,6 +247,8 @@ export class AppModule implements NestModule {
         ExamExtrasService,
         DocumentThemeService,
         StaffAttendanceService,
+        ExpensesService,
+        CashService,
         StaffLeaveService,
         StaffTasksService,
         SchoolDocumentsService,

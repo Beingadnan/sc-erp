@@ -337,6 +337,20 @@
       "when": 1796120238061,
       "tag": "0047_staff_hr_security",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1796121245228,
+      "tag": "0048_expenses",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1796121246772,
+      "tag": "0049_expenses_security",
+      "breakpoints": true
     }
   ]
 }

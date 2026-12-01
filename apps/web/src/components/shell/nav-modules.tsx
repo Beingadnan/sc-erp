@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import {
   CalendarCheck,
   ClipboardList,
+  Wallet,
   Globe,
   GraduationCap,
   Heart,
@@ -206,6 +207,36 @@ export const MODULES: NavModule[] = [
     ],
   },
   {
+    key: 'expenses',
+    label: 'Expenses',
+    icon: Wallet,
+    group: 'money',
+    pages: [
+      { href: '/expenses', label: 'Expenses', permission: ['expenses.manage', 'expenses.approve'] },
+      {
+        href: '/expenses/day-book',
+        label: 'Day book',
+        permission: ['fees.view', 'expenses.manage'],
+      },
+      {
+        href: '/expenses/cash',
+        label: 'Cash in hand',
+        permission: ['fees.collect', 'fees.view', 'expenses.manage'],
+      },
+      {
+        href: '/expenses/report',
+        label: 'Report',
+        permission: ['expenses.manage', 'expenses.approve'],
+      },
+      {
+        href: '/expenses/setup',
+        label: 'Categories & vendors',
+        permission: 'expenses.manage',
+        setup: true,
+      },
+    ],
+  },
+  {
     key: 'staff',
     label: 'Staff',
     icon: UserCheck,
@@ -213,6 +244,7 @@ export const MODULES: NavModule[] = [
     pages: [
       { href: '/staff/me', label: 'My day & leave' },
       { href: '/staff/tasks', label: 'Tasks' },
+      { href: '/staff/claims', label: 'Expense claims' },
       { href: '/staff/attendance', label: 'Staff attendance', permission: 'staff.attendance' },
       { href: '/staff/leave', label: 'Staff leave', permission: 'staff.leave' },
     ],
