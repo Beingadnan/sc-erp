@@ -80,6 +80,12 @@ export const RULE_EVENTS = {
     enabled: true,
     channels: ['in_app'],
   },
+  'fees.reminder': {
+    label: 'Fee reminder (overdue fees)',
+    to: 'Parents of students with overdue fees',
+    enabled: true,
+    channels: ['in_app'],
+  },
   'fees.cheque_bounced': {
     label: 'Cheque bounced',
     to: 'Parents of the student',

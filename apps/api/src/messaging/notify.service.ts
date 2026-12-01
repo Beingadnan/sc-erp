@@ -128,6 +128,32 @@ export class NotifyService {
     });
   }
 
+  /** Reminders for overdue fees: one message, each parent sees their own child's amount. */
+  async feeReminder(
+    tx: Transaction,
+    ctx: Ctx,
+    campusId: string,
+    items: Array<{ studentId: string; overdue: number; oldestDueOn: string }>,
+  ) {
+    if (!items.length) return null;
+    const by = new Map(items.map((i) => [i.studentId, i]));
+    const rows = await this.parents(
+      tx,
+      sql`st.id in (${ids(items.map((i) => i.studentId))}) and ${MessageDispatcher.current}`,
+    );
+    return this.send(tx, ctx, 'fees.reminder', {
+      campusId,
+      title: 'Fee reminder',
+      body: 'Fees of {due_amount} for {student_name} ({class_name}) are overdue since {due_date}. Please pay at the school office or online. — {school_name}',
+      link: '/parent',
+      audience: { kind: 'students', studentIds: [...by.keys()] },
+      recipients: MessageDispatcher.fromParents(rows, (r) => {
+        const it = by.get(r.studentId)!;
+        return { due_amount: inr(it.overdue), due_date: day(it.oldestDueOn) };
+      }),
+    });
+  }
+
   async chequeBounced(
     tx: Transaction,
     ctx: Ctx,

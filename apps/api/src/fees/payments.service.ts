@@ -7,8 +7,9 @@ import { AppError, notFound } from '@school-erp/shared';
 import { financialYear } from '@school-erp/validation';
 import type { PaymentInput, PaymentListQuery } from '@school-erp/validation';
 import { DB_HANDLE } from '../database/database.module.js';
-import type { TenantAccess } from '../auth/access.js';
+import type { Actor, TenantAccess } from '../auth/access.js';
 import { AuditService } from '../tenancy/audit.service.js';
+import { DiscountsService } from './discounts.service.js';
 import { OutboxService } from '../tenancy/outbox.service.js';
 import { todayIn } from '../attendance/attendance.service.js';
 import { ensureFeeBooks, newIds, postJournals, reverseJournals } from './ledger.js';
@@ -35,7 +36,9 @@ const accountFor = (mode: string): SystemAccount =>
       ? 'cheques'
       : mode === 'opening'
         ? 'opening'
-        : 'bank';
+        : mode === 'online'
+          ? 'gateway'
+          : 'bank';
 
 export interface OpenLine {
   lineId: string;
@@ -75,9 +78,10 @@ export class PaymentsService {
     private readonly audit: AuditService,
     private readonly outbox: OutboxService,
     private readonly notify: NotifyService,
+    private readonly discounts: DiscountsService,
   ) {}
 
-  private ctx(access: TenantAccess) {
+  private ctx(access: Actor) {
     return { tenantId: access.tenantId, userId: access.userId };
   }
 
@@ -118,7 +122,7 @@ export class PaymentsService {
   /** The student's latest enrollment at a campus where the caller may take money. */
   async enrollmentFor(
     tx: Transaction,
-    access: TenantAccess,
+    access: Actor,
     studentId: string,
     need: string,
     campusId?: string,
@@ -159,7 +163,37 @@ export class PaymentsService {
   /* -------------------------------------- collect -------------------------------------- */
 
   collect(access: TenantAccess, input: PaymentInput) {
-    return withTenant(this.handle.db, access.ctx, (tx) => this.recordInTx(tx, access, input));
+    return withTenant(this.handle.db, access.ctx, async (tx) => {
+      if (input.discountRuleId) {
+        const [again] = await tx
+          .select({ id: pay.id })
+          .from(pay)
+          .where(eq(pay.idempotencyKey, input.idempotencyKey));
+        if (!again) {
+          const e = await this.enrollmentFor(tx, access, input.studentId, 'fees.collect');
+          const discount = await this.discounts.applyInTx(
+            tx,
+            access,
+            input.studentId,
+            e.campusId,
+            input.discountRuleId,
+          );
+          if (!discount)
+            throw new AppError('CONFLICT', 'This discount no longer applies to the student');
+          const left = (await this.openLines(tx, input.studentId, e.campusId)).reduce(
+            (n, l) => n + l.outstanding,
+            0,
+          );
+          if (input.amount < left)
+            throw new AppError(
+              'VALIDATION_FAILED',
+              `With the discount, ${left / 100} must be paid in full`,
+              { fields: { amount: `At least ${left} paise` } },
+            );
+        }
+      }
+      return this.recordInTx(tx, access, input);
+    });
   }
 
   /**
@@ -168,8 +202,8 @@ export class PaymentsService {
    */
   async recordInTx(
     tx: Transaction,
-    access: TenantAccess,
-    input: Omit<PaymentInput, 'mode'> & { mode: PaymentInput['mode'] | 'opening' },
+    access: Actor,
+    input: Omit<PaymentInput, 'mode'> & { mode: PaymentInput['mode'] | 'opening' | 'online' },
     extra: { proofId?: string; campusId?: string; need?: string } = {},
   ) {
     // `opening`: an advance brought in from old records (no money received today).
@@ -206,7 +240,11 @@ export class PaymentsService {
       if (!opening && receivedOn < shift(today, -30)) {
         throw new AppError('VALIDATION_FAILED', 'Payments older than 30 days cannot be entered');
       }
-      if (!opening && (await this.dayClosed(tx, e.campusId, access.userId, receivedOn))) {
+      if (
+        !opening &&
+        access.userId &&
+        (await this.dayClosed(tx, e.campusId, access.userId, receivedOn))
+      ) {
         throw new AppError('CONFLICT', 'You have closed your collection for this day');
       }
 

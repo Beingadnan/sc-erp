@@ -77,6 +77,13 @@ import { PaymentsService } from './fees/payments.service.js';
 import { FeeReportsService } from './fees/fee-reports.service.js';
 import { PayToSchoolController, PublicPayController } from './fees/pay-to-school.controllers.js';
 import { PayToSchoolService } from './fees/pay-to-school.service.js';
+import {
+  GatewayWebhookController,
+  OnlinePaymentsController,
+  PublicOnlinePayController,
+} from './fees/online-payments.controllers.js';
+import { OnlinePaymentsService } from './fees/online-payments.service.js';
+import { DiscountsService } from './fees/discounts.service.js';
 import { RefundsService } from './fees/refunds.service.js';
 import {
   FamilyController,
@@ -146,6 +153,9 @@ export class AppModule implements NestModule {
         PaymentsController,
         PayToSchoolController,
         PublicPayController,
+        OnlinePaymentsController,
+        PublicOnlinePayController,
+        GatewayWebhookController,
         PortalAccessController,
         PortalActivateController,
         FamilyController,
@@ -203,6 +213,8 @@ export class AppModule implements NestModule {
         PaymentsService,
         FeeReportsService,
         PayToSchoolService,
+        OnlinePaymentsService,
+        DiscountsService,
         RefundsService,
         PortalService,
         TeachingService,

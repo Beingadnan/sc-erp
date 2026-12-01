@@ -10,6 +10,7 @@ export * from './admissions.js';
 export * from './records.js';
 export * from './attendance.js';
 export * from './fees.js';
+export * from './fees-online.js';
 export * from './portal.js';
 export * from './staff.js';
 export * from './setup.js';

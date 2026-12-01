@@ -8,6 +8,7 @@ import { formatDate } from '@/lib/format';
 import { useAction, useApi } from '@/lib/use-api';
 import { RupeeField, inr } from '@/components/fees/money';
 import { UpiQr } from '@/components/fees/upi-qr';
+import { PayOnline } from '@/components/fees/pay-online';
 import { Alert, Badge, Button, Field, SelectField, Skeleton, buttonStyles } from '@/components/ui';
 
 const PROOF_TONE = { pending: 'amber', approved: 'green', rejected: 'red' } as const;
@@ -45,6 +46,8 @@ export default function PayPage() {
   const { token } = useParams<{ token: string }>();
   const view = useApi<PublicPayView>(`/public/pay/${token}`);
   const v = view.data;
+  // Keeps the online receipt message on screen after the link turns "paid".
+  const [paidHere, setPaidHere] = useState(false);
 
   return (
     <main className="min-h-dvh bg-slate-50 px-4 py-8">
@@ -74,7 +77,7 @@ export default function PayPage() {
               )}
             </header>
 
-            {v.status === 'paid' && (
+            {v.status === 'paid' && !paidHere && (
               <Alert tone="success">Thank you — the school has received this payment.</Alert>
             )}
             {v.status === 'expired' && (
@@ -86,6 +89,16 @@ export default function PayPage() {
               <Alert tone="warning">
                 The school cancelled this link. Ask the office for a new one.
               </Alert>
+            )}
+
+            {(v.status === 'open' || paidHere) && (
+              <PayOnline
+                token={token}
+                onPaid={() => {
+                  setPaidHere(true);
+                  void view.reload();
+                }}
+              />
             )}
 
             {v.payTo && (

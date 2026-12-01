@@ -128,6 +128,7 @@ export const MODULES: NavModule[] = [
       { href: '/fees/receipts', label: 'Receipts', permission: FEES_ANY },
       { href: '/fees/day-close', label: 'Day closing', permission: FEES_ANY },
       { href: '/fees/reports', label: 'Reports', permission: FEES_ANY },
+      { href: '/fees/online', label: 'Online payments', permission: FEES_ANY },
       {
         href: '/fees/refunds',
         label: 'Refunds',

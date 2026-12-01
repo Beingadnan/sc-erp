@@ -32,6 +32,13 @@ export const apiEnvSchema = z
     APP_URL: z.url().default('http://localhost:3000'),
     /** Key for encrypting MFA secrets at rest. Generate: openssl rand -base64 32 */
     MFA_ENCRYPTION_KEY: base64Key32,
+    /**
+     * Key for sealing payment gateway secrets (Razorpay key secret, webhook secret) at rest.
+     * Online payments stay unavailable until it is set. Generate: openssl rand -base64 32
+     */
+    PAYMENT_SECRETS_KEY: z.preprocess((v) => (v === '' ? undefined : v), base64Key32.optional()),
+    /** Public URL of this API, shown to schools as their gateway webhook address. */
+    API_PUBLIC_URL: z.url().default('http://localhost:4000'),
     /** Require MFA before privileged actions. Defaults on in production. */
     MFA_ENFORCEMENT: z.enum(['on', 'off']).optional(),
     SESSION_TTL_HOURS: z.coerce.number().int().min(1).max(720).default(168),

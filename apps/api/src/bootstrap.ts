@@ -11,6 +11,8 @@ import type { ApiConfig } from './config/api-config.js';
 export const createApp = async (config: ApiConfig): Promise<INestApplication> => {
   const app = await NestFactory.create(AppModule.forRoot(config), {
     logger: config.NODE_ENV === 'test' ? false : ['log', 'warn', 'error'],
+    // The payment gateway webhook is verified against the exact bytes received.
+    rawBody: true,
   });
 
   app.use(helmet());

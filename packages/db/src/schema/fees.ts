@@ -516,7 +516,7 @@ export const feeAdjustments = pgTable(
     tenantId: tenantId(),
     invoiceId: uuid('invoice_id').notNull(),
     lineId: uuid('line_id').notNull(),
-    /** concession | waiver */
+    /** concession | waiver | discount (advance-payment discount rule) */
     kind: text('kind').notNull(),
     amount: paise('amount').notNull(),
     studentConcessionId: uuid('student_concession_id'),
@@ -548,7 +548,7 @@ export const feeAdjustments = pgTable(
       columns: [t.tenantId, t.journalId],
       foreignColumns: [ledgerJournals.tenantId, ledgerJournals.id],
     }),
-    check('fee_adjustments_kind_chk', sql`${t.kind} in ('concession', 'waiver')`),
+    check('fee_adjustments_kind_chk', sql`${t.kind} in ('concession', 'waiver', 'discount')`),
     check(
       'fee_adjustments_status_chk',
       sql`${t.status} in ('pending', 'approved', 'rejected', 'reversed')`,

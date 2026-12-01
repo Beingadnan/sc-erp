@@ -124,3 +124,32 @@ export const buildGrants = (
   }
   return { grants, campusScope };
 };
+
+/**
+ * A server-side actor with no signed-in user: a payment gateway callback or webhook acting
+ * for one campus. It may do only the listed permissions at that campus. Audit entries are
+ * written as `system`.
+ */
+export class SystemAccess {
+  readonly userId = null;
+  readonly ip = null;
+
+  constructor(
+    readonly tenantId: string,
+    readonly requestId: string,
+    private readonly campusId: string,
+    private readonly allowed: ReadonlySet<string>,
+  ) {}
+
+  get ctx(): TenantContext {
+    return { tenantId: this.tenantId, userId: null, requestId: this.requestId };
+  }
+
+  has(permission: string, campusId?: string | null): boolean {
+    if (!this.allowed.has(permission)) return false;
+    return campusId === undefined || campusId === this.campusId;
+  }
+}
+
+/** Whoever performs a change: a signed-in member or the system. */
+export type Actor = TenantAccess | SystemAccess;

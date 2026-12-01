@@ -158,6 +158,17 @@ function Counter({ studentId, onDone }: { studentId: string; onDone: () => void 
   const [note, setNote] = useState('');
   const [key, setKey] = useState(newKey);
   const [done, setDone] = useState<PaymentResult | null>(null);
+  const [discountOn, setDiscountOn] = useState(false);
+  const quote = useApi<{
+    quote: {
+      ruleId: string;
+      ruleName: string;
+      installments: number;
+      base: number;
+      discount: number;
+    } | null;
+  }>(a ? `/fees/students/${studentId}/discount-quote?campusId=${a.enrollment.campusId}` : null);
+  const discount = quote.data?.quote ?? null;
   const action = useAction();
   const advance = useAction();
 
@@ -194,7 +205,8 @@ function Counter({ studentId, onDone }: { studentId: string; onDone: () => void 
         ...(instrumentDate ? { instrumentDate } : {}),
         payerName: payerName.trim(),
         note: note.trim(),
-        ...(choose
+        ...(discountOn && discount ? { discountRuleId: discount.ruleId } : {}),
+        ...(choose && !discountOn
           ? {
               allocations: lines
                 .filter((l) => picked[l.id])
@@ -207,7 +219,9 @@ function Counter({ studentId, onDone }: { studentId: string; onDone: () => void 
     if (res) {
       setDone(res);
       setKey(newKey());
+      setDiscountOn(false);
       await acct.reload();
+      await quote.reload();
     }
   };
 
@@ -274,6 +288,42 @@ function Counter({ studentId, onDone }: { studentId: string; onDone: () => void 
           </Link>
         }
       >
+        {discount && !discountOn && due > 0 && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-green-50 px-3 py-2 text-sm">
+            <span>
+              <strong>{discount.ruleName}:</strong> paying everything now ({discount.installments}{' '}
+              instalments ahead) saves {inr(discount.discount)}.
+            </span>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setChoose(false);
+                setDiscountOn(true);
+                setAmount(due - discount.discount);
+              }}
+            >
+              Collect {inr(due - discount.discount)} with discount
+            </Button>
+          </div>
+        )}
+        {discountOn && discount && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-green-50 px-3 py-2 text-sm">
+            <span>
+              Discount of {inr(discount.discount)} applies when {inr(due - discount.discount)} is
+              received in full.
+            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setDiscountOn(false);
+                setAmount(due || null);
+              }}
+            >
+              Remove discount
+            </Button>
+          </div>
+        )}
         {a.totals.advance > 0 && due > 0 && (
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-sky-50 px-3 py-2 text-sm">
             <span>{inr(a.totals.advance)} paid earlier is held in advance.</span>
@@ -299,6 +349,7 @@ function Counter({ studentId, onDone }: { studentId: string; onDone: () => void 
               <input
                 type="checkbox"
                 checked={choose}
+                disabled={discountOn}
                 onChange={(e) => setChoose(e.target.checked)}
               />
               Choose which fees this pays (otherwise the oldest dues are settled first)

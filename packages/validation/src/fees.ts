@@ -314,6 +314,11 @@ export const paymentSchema = z
       .optional(),
     /** A fresh random key per attempt; repeating a key returns the first receipt. */
     idempotencyKey: z.string().trim().min(8).max(80),
+    /**
+     * Advance-payment discount rule to apply with this payment. The payment must then settle
+     * everything due (after the discount), so a discount is never given without the money.
+     */
+    discountRuleId: z.uuid().optional(),
   })
   .refine(
     (v) => !['cheque', 'dd'].includes(v.mode) || (v.reference && v.bankName && v.instrumentDate),
@@ -325,6 +330,10 @@ export const paymentSchema = z
   .refine((v) => !['upi', 'card', 'bank_transfer'].includes(v.mode) || v.reference.length >= 4, {
     message: 'Enter the transaction reference',
     path: ['reference'],
+  })
+  .refine((v) => !(v.discountRuleId && v.allocations), {
+    message: 'A discount applies to paying everything; do not choose single fees',
+    path: ['allocations'],
   })
   .refine((v) => !v.allocations || v.allocations.reduce((n, a) => n + a.amount, 0) <= v.amount, {
     message: 'The fees chosen add up to more than the amount received',

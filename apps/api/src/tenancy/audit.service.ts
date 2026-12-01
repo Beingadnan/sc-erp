@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { schema } from '@school-erp/db';
 import type { Transaction } from '@school-erp/db';
-import type { TenantAccess } from '../auth/access.js';
+import type { Actor } from '../auth/access.js';
 
 // Note: plain `code` is NOT secret (campus/class codes); only auth-style codes are.
 const SECRET_KEYS =
@@ -44,11 +44,11 @@ export interface AuditEntry {
  */
 @Injectable()
 export class AuditService {
-  async record(tx: Transaction, access: TenantAccess, entry: AuditEntry): Promise<void> {
+  async record(tx: Transaction, access: Actor, entry: AuditEntry): Promise<void> {
     await tx.insert(schema.auditLogs).values({
       tenantId: access.tenantId,
       actorUserId: access.userId,
-      actorType: 'user',
+      actorType: access.userId ? 'user' : 'system',
       action: entry.action,
       entity: entry.entity,
       entityId: entry.entityId ?? null,

@@ -281,6 +281,20 @@
       "when": 1796103312476,
       "tag": "0039_messaging_security",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796116038338,
+      "tag": "0040_online_payments",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796116059304,
+      "tag": "0041_online_payments_security",
+      "breakpoints": true
     }
   ]
 }

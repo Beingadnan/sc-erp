@@ -12,6 +12,8 @@ export type AppErrorCode =
   | 'TENANT_CONTEXT_MISSING'
   | 'MFA_REQUIRED'
   | 'MFA_SETUP_REQUIRED'
+  /** An outside service (payment gateway, SMS provider) did not answer. */
+  | 'SERVICE_UNAVAILABLE'
   | 'INTERNAL';
 
 export class AppError extends Error {

@@ -19,6 +19,7 @@ export const SYSTEM_ACCOUNTS = [
   { key: 'opening', code: '3900', name: 'Opening balances (old records)', type: 'liability' },
   { key: 'late_fee_income', code: '4900', name: 'Late fee income', type: 'income' },
   { key: 'concessions', code: '5100', name: 'Concessions and waivers', type: 'expense' },
+  { key: 'gateway_charges', code: '5200', name: 'Payment gateway charges', type: 'expense' },
 ] as const;
 export type SystemAccount = (typeof SYSTEM_ACCOUNTS)[number]['key'];
 
@@ -141,7 +142,7 @@ const chunks = <T>(a: T[]) =>
  */
 export async function postJournals(
   tx: Transaction,
-  ctx: { tenantId: string; userId: string },
+  ctx: { tenantId: string; userId: string | null },
   journals: JournalInput[],
 ): Promise<string[]> {
   if (!journals.length) return [];
@@ -195,7 +196,7 @@ export async function postJournals(
  */
 export async function reverseJournals(
   tx: Transaction,
-  ctx: { tenantId: string; userId: string },
+  ctx: { tenantId: string; userId: string | null },
   journalIds: string[],
   postedOn: string,
   memo: string,

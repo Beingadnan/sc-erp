@@ -407,7 +407,7 @@ export class PayToSchoolService {
   /* --------------------------------- public (parent) side --------------------------------- */
 
   /** Finds the school from the token; then everything runs under that school's RLS. */
-  private async withLink<T>(
+  async withLink<T>(
     token: string,
     client: ClientInfo,
     fn: (tx: Transaction, tenantId: string, requestId: string) => Promise<T>,

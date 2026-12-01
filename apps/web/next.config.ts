@@ -26,7 +26,20 @@ const nextConfig: NextConfig = {
     return [{ source: '/api/:path*', destination: `${apiUrl}/api/:path*` }];
   },
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      // Payment links open Razorpay's checkout, which may use the Payment Request API.
+      {
+        source: '/pay/:path*',
+        headers: [
+          {
+            key: 'Permissions-Policy',
+            value:
+              'camera=(), microphone=(), geolocation=(), payment=(self "https://api.razorpay.com" "https://checkout.razorpay.com")',
+          },
+        ],
+      },
+    ];
   },
 };
 
