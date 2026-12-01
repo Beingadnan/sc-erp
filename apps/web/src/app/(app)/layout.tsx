@@ -167,7 +167,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     return (
       <SessionContext.Provider value={value}>
         <div className="flex min-h-dvh flex-col bg-[var(--color-canvas)]">
-          <header className="sticky top-0 z-20 border-b border-slate-200 bg-white">
+          <header className="sticky top-0 z-20 border-b border-slate-200 bg-white print:hidden">
             <div className="mx-auto flex h-14 max-w-2xl items-center justify-between gap-3 px-4">
               <Link href="/parent" className="flex min-w-0 items-center gap-2">
                 <span className="grid size-8 shrink-0 place-items-center rounded-[6px] bg-brand-600 text-sm font-bold text-white">
@@ -313,7 +313,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     <SessionContext.Provider value={value}>
       <div className="flex min-h-dvh bg-[var(--color-canvas)]">
         {/* Navigation: 240px, or a 56px rail when collapsed (desktop). */}
-        <div className="hidden shrink-0 border-r border-slate-200 bg-slate-50 lg:block">
+        <div className="hidden shrink-0 border-r border-slate-200 bg-slate-50 lg:block print:hidden">
           <aside
             className={`sticky top-0 flex h-dvh flex-col transition-[width] duration-150 ${
               collapsed ? 'w-14' : 'w-60'
@@ -372,7 +372,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         )}
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-20 border-b border-slate-200 bg-white">
+          <header className="sticky top-0 z-20 border-b border-slate-200 bg-white print:hidden">
             <div className="flex h-12 items-center gap-2 px-3 sm:px-5">
               <button
                 type="button"
@@ -546,7 +546,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
               </div>
             )}
           </header>
-          <main className="mx-auto w-full max-w-7xl flex-1 px-3 py-5 sm:px-6 sm:py-6">
+          <main className="mx-auto w-full max-w-7xl flex-1 px-3 py-5 sm:px-6 sm:py-6 print:max-w-none print:p-0">
             {blocked ? <NoAccess /> : children}
           </main>
         </div>

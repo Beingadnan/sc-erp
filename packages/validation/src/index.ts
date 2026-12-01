@@ -17,3 +17,4 @@ export * from './setup.js';
 export * from './classroom.js';
 export * from './exams.js';
 export * from './messaging.js';
+export * from './documents.js';

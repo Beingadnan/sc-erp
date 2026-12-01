@@ -12,6 +12,7 @@ import { assertCampus } from '../academic/campus-check.js';
 import { todayIn } from '../attendance/attendance.service.js';
 import { ExamsService } from './exams.service.js';
 import { renderAdmitCardsPdf } from './admit-card-pdf.js';
+import { DocumentThemeService } from '../documents/theme.service.js';
 
 const unique = (e: unknown) =>
   String((e as { cause?: { code?: string } }).cause?.code ?? (e as { code?: string }).code) ===
@@ -27,6 +28,7 @@ export class ExamExtrasService {
     @Inject(DB_HANDLE) private readonly handle: DatabaseHandle,
     private readonly audit: AuditService,
     private readonly exams: ExamsService,
+    private readonly themes: DocumentThemeService,
   ) {}
 
   /* -------------------------------------- co-scholastic areas -------------------------------------- */
@@ -632,16 +634,19 @@ export class ExamExtrasService {
               : 'There are no students in this class',
           );
         }
-        const bytes = await renderAdmitCardsPdf({
-          schoolName: meta.schoolName,
-          campusName: meta.campusName,
-          campusAddress: meta.campusAddress,
-          examName: e.name,
-          yearName: meta.yearName,
-          className: `${s.className} ${s.name}`,
-          papers,
-          students: printed,
-        });
+        const bytes = await renderAdmitCardsPdf(
+          {
+            schoolName: meta.schoolName,
+            campusName: meta.campusName,
+            campusAddress: meta.campusAddress,
+            examName: e.name,
+            yearName: meta.yearName,
+            className: `${s.className} ${s.name}`,
+            papers,
+            students: printed,
+          },
+          await this.themes.brandFor(tx, e.campusId),
+        );
         const safe = `${s.className}-${s.name}`
           .replace(/[^A-Za-z0-9]+/g, '-')
           .replace(/^-|-$/g, '');

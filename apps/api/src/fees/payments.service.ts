@@ -15,6 +15,7 @@ import { todayIn } from '../attendance/attendance.service.js';
 import { ensureFeeBooks, newIds, postJournals, reverseJournals } from './ledger.js';
 import type { FeeBooks, SystemAccount } from './ledger.js';
 import { renderReceiptPdf } from './receipt-pdf.js';
+import { DocumentThemeService } from '../documents/theme.service.js';
 import { NotifyService } from '../messaging/notify.service.js';
 
 const pay = schema.feePayments;
@@ -79,6 +80,7 @@ export class PaymentsService {
     private readonly outbox: OutboxService,
     private readonly notify: NotifyService,
     private readonly discounts: DiscountsService,
+    private readonly themes: DocumentThemeService,
   ) {}
 
   private ctx(access: Actor) {
@@ -793,27 +795,30 @@ export class PaymentsService {
     const { row, lines } = await this.details(tx, id);
     const onReceipt = lines.filter((l) => l.source === 'payment');
     const allocated = onReceipt.reduce((n, l) => n + Number(l.amount), 0);
-    const bytes = await renderReceiptPdf({
-      schoolName: row.school_name as string,
-      campusName: row.campus_name as string,
-      campusAddress: (row.campus_address as string | null) ?? null,
-      receiptNumber: p.receiptNumber,
-      receivedOn: p.receivedOn,
-      studentName: row.student_name as string,
-      admissionNumber: row.admission_number as string,
-      className: row.class_name as string,
-      guardianName: (row.guardian_name as string | null) ?? null,
-      mode: p.mode,
-      reference: p.reference,
-      bankName: p.bankName,
-      instrumentDate: p.instrumentDate,
-      status: p.status,
-      amount: p.amount,
-      lines: onReceipt.map((l) => ({ label: l.label as string, amount: Number(l.amount) })),
-      advance: p.amount - allocated,
-      collectedBy: (row.collected_by_name as string | null) ?? null,
-      note: p.note,
-    });
+    const bytes = await renderReceiptPdf(
+      {
+        schoolName: row.school_name as string,
+        campusName: row.campus_name as string,
+        campusAddress: (row.campus_address as string | null) ?? null,
+        receiptNumber: p.receiptNumber,
+        receivedOn: p.receivedOn,
+        studentName: row.student_name as string,
+        admissionNumber: row.admission_number as string,
+        className: row.class_name as string,
+        guardianName: (row.guardian_name as string | null) ?? null,
+        mode: p.mode,
+        reference: p.reference,
+        bankName: p.bankName,
+        instrumentDate: p.instrumentDate,
+        status: p.status,
+        amount: p.amount,
+        lines: onReceipt.map((l) => ({ label: l.label as string, amount: Number(l.amount) })),
+        advance: p.amount - allocated,
+        collectedBy: (row.collected_by_name as string | null) ?? null,
+        note: p.note,
+      },
+      await this.themes.brandFor(tx, row.campus_id as string),
+    );
     return { bytes, fileName: `receipt-${p.receiptNumber.replace(/[^A-Za-z0-9-]/g, '_')}.pdf` };
   }
 

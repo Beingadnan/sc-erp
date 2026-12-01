@@ -10,6 +10,7 @@ import { rethrowConflicts } from '../common/pg-errors.js';
 import type { TenantAccess } from '../auth/access.js';
 import { AuditService } from '../tenancy/audit.service.js';
 import { renderTcPdf } from './tc-pdf.js';
+import { DocumentThemeService } from '../documents/theme.service.js';
 import type { TcDetails } from './tc-pdf.js';
 
 const st = schema.students;
@@ -26,6 +27,7 @@ export class LifecycleService {
   constructor(
     @Inject(DB_HANDLE) private readonly handle: DatabaseHandle,
     private readonly audit: AuditService,
+    private readonly themes: DocumentThemeService,
   ) {}
 
   private async sectionInfo(tx: Transaction, sectionId: string) {
@@ -569,6 +571,7 @@ export class LifecycleService {
         row.details as unknown as TcDetails,
         {
           cancelled: row.status === 'cancelled',
+          brand: await this.themes.brandFor(tx, s.campusId),
         },
       );
       return { bytes, fileName: `${row.tcNumber.replace(/\//g, '-')}.pdf` };

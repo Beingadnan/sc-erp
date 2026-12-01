@@ -1,6 +1,14 @@
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import type { PDFFont, PDFPage } from 'pdf-lib';
 import type { GradeBand } from '@school-erp/validation';
+import {
+  PLAIN_BRAND,
+  drawFooter,
+  drawLetterhead,
+  drawSignature,
+  embedBrand,
+} from '../documents/pdf-brand.js';
+import type { Brand } from '../documents/pdf-brand.js';
 
 export interface ReportCardDetails {
   schoolName: string;
@@ -65,13 +73,17 @@ const BAND = rgb(0.94, 0.95, 0.97);
 const RED = rgb(0.75, 0.1, 0.1);
 
 /** A one-page A4 report card in the usual Indian school layout. */
-export async function renderReportCardPdf(r: ReportCardDetails): Promise<Uint8Array> {
+export async function renderReportCardPdf(
+  r: ReportCardDetails,
+  brand: Brand = PLAIN_BRAND,
+): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   pdf.setTitle(latin(`Report card - ${r.studentName} - ${r.examName}`));
   pdf.setProducer('School ERP');
   const page = pdf.addPage([595.28, 841.89]);
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const b = await embedBrand(pdf, brand);
   const W = page.getWidth();
   const M = 40;
   let y = 800;
@@ -97,11 +109,19 @@ export async function renderReportCardPdf(r: ReportCardDetails): Promise<Uint8Ar
     p.drawLine({ start: { x: M, y: yy }, end: { x: W - M, y: yy }, thickness: 0.7, color: LINE });
 
   // Header
-  centre(r.schoolName, y, 18, bold);
-  y -= 16;
-  centre([r.campusName, r.campusAddress].filter(Boolean).join(', '), y, 9, font, MUTED);
-  y -= 22;
-  centre(`REPORT CARD  -  ${r.examName.toUpperCase()}`, y, 12, bold);
+  y = drawLetterhead(
+    page,
+    { regular: font, bold },
+    b,
+    {
+      schoolName: r.schoolName,
+      address: [r.campusName, r.campusAddress].filter(Boolean).join(', '),
+    },
+    y,
+    M,
+  );
+  y -= 20;
+  centre(`REPORT CARD  -  ${r.examName.toUpperCase()}`, y, 12, bold, b.accent);
   y -= 14;
   centre(`Academic year ${r.yearName}`, y, 9, font, MUTED);
   if (r.provisional) {
@@ -267,6 +287,7 @@ export async function renderReportCardPdf(r: ReportCardDetails): Promise<Uint8Ar
   y = 70;
   for (const [i, label] of ['Class teacher', 'Principal', "Parent's signature"].entries()) {
     const x = M + i * ((W - 2 * M) / 3);
+    if (i === 1) drawSignature(page, font, b, x, y + 14);
     page.drawLine({
       start: { x, y: y + 12 },
       end: { x: x + 140, y: y + 12 },
@@ -275,5 +296,6 @@ export async function renderReportCardPdf(r: ReportCardDetails): Promise<Uint8Ar
     });
     text(i === 0 && r.classTeacher ? `${label} (${r.classTeacher})` : label, x, y, 8, font, MUTED);
   }
+  drawFooter(page, font, b, 28);
   return pdf.save();
 }

@@ -19,6 +19,7 @@ import { AuditService } from '../tenancy/audit.service.js';
 import { assertCampus } from '../academic/campus-check.js';
 import { renderReportCardPdf } from './report-card-pdf.js';
 import { NotifyService } from '../messaging/notify.service.js';
+import { DocumentThemeService } from '../documents/theme.service.js';
 
 const es = schema.examSettings;
 type RankRule = 'passed_only' | 'everyone';
@@ -88,6 +89,7 @@ export class ExamsService {
     @Inject(DB_HANDLE) private readonly handle: DatabaseHandle,
     private readonly audit: AuditService,
     private readonly notify: NotifyService,
+    private readonly themes: DocumentThemeService,
   ) {}
 
   /* -------------------------------------------- helpers -------------------------------------------- */
@@ -1046,6 +1048,7 @@ export class ExamsService {
       await tx.execute(sql`
         select en.section_id as "sectionId", s.grade_level_id as "gradeLevelId", g.grading_scale_id as "scaleId",
           g.name as "className", s.name as "sectionName", e.name as "examName", e.status,
+          e.campus_id as "campusId",
           e.starts_on::text as "startsOn", e.ends_on::text as "endsOn",
           t.name as "schoolName", c.name as "campusName", c.address as "campusAddress",
           y.name as "yearName", st.date_of_birth::text as "dateOfBirth",
@@ -1125,34 +1128,38 @@ export class ExamsService {
     const { ctx, me, bands, classSize } = await this.reportCard(tx, examId, enrollmentId);
     const coScholastic = await this.coScholasticOf(tx, examId, enrollmentId);
     const att = ctx.attendance as { present: number; total: number } | null;
-    const bytes = await renderReportCardPdf({
-      schoolName: ctx.schoolName as string,
-      campusName: ctx.campusName as string,
-      campusAddress: (ctx.campusAddress as string | null) ?? null,
-      examName: ctx.examName as string,
-      yearName: ctx.yearName as string,
-      studentName: me.name,
-      admissionNumber: me.admissionNumber,
-      rollNumber: me.rollNumber,
-      className: `${ctx.className as string} ${ctx.sectionName as string}`,
-      dateOfBirth: (ctx.dateOfBirth as string | null) ?? null,
-      fatherName: (ctx.fatherName as string | null) ?? null,
-      motherName: (ctx.motherName as string | null) ?? null,
-      classTeacher: (ctx.classTeacher as string | null) ?? null,
-      attendance: att && att.total ? att : null,
-      subjects: me.subjects,
-      coScholastic,
-      total: me.total,
-      maxTotal: me.maxTotal,
-      percent: me.percent,
-      grade: me.grade,
-      rank: me.rank,
-      classSize,
-      failedIn: me.failedIn,
-      remark: me.remark,
-      bands,
-      provisional: ctx.status !== 'published',
-    });
+    const brand = await this.themes.brandFor(tx, ctx.campusId as string);
+    const bytes = await renderReportCardPdf(
+      {
+        schoolName: ctx.schoolName as string,
+        campusName: ctx.campusName as string,
+        campusAddress: (ctx.campusAddress as string | null) ?? null,
+        examName: ctx.examName as string,
+        yearName: ctx.yearName as string,
+        studentName: me.name,
+        admissionNumber: me.admissionNumber,
+        rollNumber: me.rollNumber,
+        className: `${ctx.className as string} ${ctx.sectionName as string}`,
+        dateOfBirth: (ctx.dateOfBirth as string | null) ?? null,
+        fatherName: (ctx.fatherName as string | null) ?? null,
+        motherName: (ctx.motherName as string | null) ?? null,
+        classTeacher: (ctx.classTeacher as string | null) ?? null,
+        attendance: att && att.total ? att : null,
+        subjects: me.subjects,
+        coScholastic,
+        total: me.total,
+        maxTotal: me.maxTotal,
+        percent: me.percent,
+        grade: me.grade,
+        rank: me.rank,
+        classSize,
+        failedIn: me.failedIn,
+        remark: me.remark,
+        bands,
+        provisional: ctx.status !== 'published',
+      },
+      brand,
+    );
     const safe = me.name.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'student';
     return { bytes, fileName: `report-card-${safe}.pdf` };
   }

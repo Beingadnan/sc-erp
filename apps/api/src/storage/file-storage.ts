@@ -14,6 +14,8 @@ export interface FileStorage {
   put(key: string, bytes: Buffer, contentType: string): Promise<void>;
   /** Link that works for `ttlSeconds` and only for this object. */
   signedDownloadUrl(key: string, ttlSeconds: number): Promise<string>;
+  /** The object's bytes, for the server to use itself (e.g. a logo drawn into a PDF). */
+  getBytes(key: string, maxBytes: number): Promise<Buffer | null>;
   delete(key: string): Promise<void>;
 }
 
@@ -60,6 +62,15 @@ export class VercelBlobStorage implements FileStorage {
       validUntil,
     });
     return presignedUrl;
+  }
+
+  async getBytes(key: string, maxBytes: number): Promise<Buffer | null> {
+    // The URL is one we signed for our own private store, so there is no outside URL to fetch.
+    const url = await this.signedDownloadUrl(key, 60);
+    const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+    if (!res.ok) return null;
+    const bytes = Buffer.from(await res.arrayBuffer());
+    return bytes.length <= maxBytes ? bytes : null;
   }
 
   async delete(key: string): Promise<void> {
@@ -133,6 +144,15 @@ export class LocalDiskStorage implements FileStorage {
       const given = Buffer.from(sig);
       if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
       return { bytes: await readFile(full), contentType: await readFile(`${full}.type`, 'utf8') };
+    } catch {
+      return null;
+    }
+  }
+
+  async getBytes(key: string, maxBytes: number): Promise<Buffer | null> {
+    try {
+      const bytes = await readFile(this.path(key));
+      return bytes.length <= maxBytes ? bytes : null;
     } catch {
       return null;
     }

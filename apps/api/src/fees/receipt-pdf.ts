@@ -1,5 +1,7 @@
 import { PDFDocument, StandardFonts, degrees, rgb } from 'pdf-lib';
 import { rupeesInWords } from '@school-erp/validation';
+import { PLAIN_BRAND, drawFitted, embedBrand, hexToRgb } from '../documents/pdf-brand.js';
+import type { Brand } from '../documents/pdf-brand.js';
 
 export interface ReceiptDetails {
   schoolName: string;
@@ -56,13 +58,18 @@ const MODE: Record<string, string> = {
 };
 
 /** One A5-landscape-width receipt on an A4 page (school copy can be printed twice). */
-export async function renderReceiptPdf(r: ReceiptDetails): Promise<Uint8Array> {
+export async function renderReceiptPdf(
+  r: ReceiptDetails,
+  brand: Brand = PLAIN_BRAND,
+): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   doc.setTitle(`Fee receipt ${r.receiptNumber}`);
   doc.setProducer('School ERP');
   const page = doc.addPage([595.28, 841.89]);
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const b = await embedBrand(doc, brand);
+  const accent = brand === PLAIN_BRAND ? rgb(0.1, 0.12, 0.16) : hexToRgb(brand.accent);
   const ink = rgb(0.1, 0.12, 0.16);
   const grey = rgb(0.42, 0.45, 0.5);
   const left = 48;
@@ -81,19 +88,24 @@ export async function renderReceiptPdf(r: ReceiptDetails): Promise<Uint8Array> {
   const rule = (w = 0.6) =>
     page.drawLine({ start: { x: left, y: y }, end: { x: right, y: y }, thickness: w, color: grey });
 
-  const center = (t: string, size: number, f = bold) =>
+  const center = (t: string, size: number, f = bold, color = ink) =>
     page.drawText(latin(t), {
       x: (595.28 - f.widthOfTextAtSize(latin(t), size)) / 2,
       y,
       size,
       font: f,
-      color: ink,
+      color,
     });
-  center(r.schoolName, 16);
+  if (b.logo) drawFitted(page, b.logo, left, y + 14, 52, 44);
+  center(r.schoolName, 16, bold, accent);
   y -= 16;
   center([r.campusName, r.campusAddress].filter(Boolean).join(', '), 9, font);
+  if (brand.headerLine) {
+    y -= 12;
+    center(brand.headerLine, 8, font, grey);
+  }
   y -= 22;
-  center('FEE RECEIPT', 12);
+  center('FEE RECEIPT', 12, bold, accent);
   y -= 22;
   rule();
   y -= 18;
@@ -153,6 +165,10 @@ export async function renderReceiptPdf(r: ReceiptDetails): Promise<Uint8Array> {
   textRight('Authorised signatory', right, 9);
   y -= 20;
   text('This is a computer-generated receipt.', left, 8, font, grey);
+  if (brand.footerText) {
+    y -= 12;
+    text(brand.footerText, left, 8, font, grey);
+  }
 
   if (r.status === 'cancelled' || r.status === 'bounced') {
     page.drawText(r.status === 'cancelled' ? 'CANCELLED' : 'CHEQUE BOUNCED', {

@@ -1,5 +1,7 @@
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import type { PDFFont, PDFPage } from 'pdf-lib';
+import { PLAIN_BRAND, drawFitted, drawSignature, embedBrand } from '../documents/pdf-brand.js';
+import type { Brand } from '../documents/pdf-brand.js';
 
 export interface AdmitCardSheet {
   schoolName: string;
@@ -47,12 +49,16 @@ const LINE = rgb(0.8, 0.82, 0.86);
 const BAND = rgb(0.94, 0.95, 0.97);
 
 /** Admit cards for a class: two to an A4 page, each with the class's date sheet. */
-export async function renderAdmitCardsPdf(sheet: AdmitCardSheet): Promise<Uint8Array> {
+export async function renderAdmitCardsPdf(
+  sheet: AdmitCardSheet,
+  brand: Brand = PLAIN_BRAND,
+): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   pdf.setTitle(latin(`Admit cards - ${sheet.className} - ${sheet.examName}`));
   pdf.setProducer('School ERP');
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const b = await embedBrand(pdf, brand);
   const W = 595.28;
   const H = 841.89;
   const M = 36;
@@ -70,15 +76,16 @@ export async function renderAdmitCardsPdf(sheet: AdmitCardSheet): Promise<Uint8A
       y: bottom,
       width: W - 2 * M + 16,
       height: top - bottom,
-      borderColor: LINE,
+      borderColor: b.accent,
       borderWidth: 0.8,
     });
+    if (b.logo) drawFitted(page, b.logo, M, top - 10, 46, 40);
     let y = top - 24;
-    centre(sheet.schoolName, y, 15, bold);
+    centre(sheet.schoolName, y, 15, bold, b.accent);
     y -= 14;
     centre([sheet.campusName, sheet.campusAddress].filter(Boolean).join(', '), y, 8, font, MUTED);
     y -= 18;
-    centre(`ADMIT CARD  -  ${sheet.examName.toUpperCase()}`, y, 11, bold);
+    centre(`ADMIT CARD  -  ${sheet.examName.toUpperCase()}`, y, 11, bold, b.accent);
     y -= 12;
     centre(`Academic year ${sheet.yearName}`, y, 8, font, MUTED);
     y -= 20;
@@ -105,7 +112,7 @@ export async function renderAdmitCardsPdf(sheet: AdmitCardSheet): Promise<Uint8A
     text('Time', 450, y, 8, bold);
     y -= 17;
     // Fit the date sheet into the card; very long date sheets use a smaller line height.
-    const room = y - (bottom + 44);
+    const room = y - (bottom + 58);
     const step = Math.max(9, Math.min(14, room / Math.max(sheet.papers.length, 1)));
     const size = step < 12 ? 8 : 9;
     for (const p of sheet.papers) {
@@ -116,6 +123,7 @@ export async function renderAdmitCardsPdf(sheet: AdmitCardSheet): Promise<Uint8A
     }
     for (const [i, label] of ['Class teacher', 'Principal'].entries()) {
       const x = i === 0 ? M : W - M - 150;
+      if (i === 1) drawSignature(page, font, b, x, bottom + 12, 150);
       page.drawLine({
         start: { x, y: bottom + 24 },
         end: { x: x + 150, y: bottom + 24 },

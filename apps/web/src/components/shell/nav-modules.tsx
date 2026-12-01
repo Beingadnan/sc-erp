@@ -104,6 +104,16 @@ export const MODULES: NavModule[] = [
       { href: '/students/new', label: 'Admit', permission: 'students.manage' },
       { href: '/students/promote', label: 'Promote', permission: 'students.promote' },
       {
+        href: '/students/certificates',
+        label: 'Certificates',
+        permission: ['students.view', 'students.manage', 'fees.view', 'fees.collect'],
+      },
+      {
+        href: '/students/id-cards',
+        label: 'ID cards',
+        permission: ['students.manage', 'members.manage'],
+      },
+      {
         href: '/students/import',
         label: 'Import from Excel',
         permission: 'students.import',
@@ -252,6 +262,7 @@ export const MODULES: NavModule[] = [
       { href: '/settings/school', label: 'School profile' },
       { href: '/settings/campuses', label: 'Campuses' },
       { href: '/settings/custom-fields', label: 'Custom fields', permission: 'settings.manage' },
+      { href: '/settings/documents', label: 'Document design', permission: 'settings.manage' },
       { href: '/settings/members', label: 'Staff & access', permission: 'members.view' },
       { href: '/settings/import', label: 'Import old data', permission: 'academic.manage' },
       { href: '/settings/roles', label: 'Roles', permission: 'members.view' },
