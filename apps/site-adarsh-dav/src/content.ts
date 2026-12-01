@@ -121,6 +121,42 @@ export const UNIFORM = {
 };
 
 export const PHOTOS = {
+  // Supplied by the school's website owner (December 2026).
+  campusAssembly: photo(
+    'campus-assembly',
+    [1672, 900],
+    1672,
+    941,
+    'Students in brown and white uniform standing in rows for the morning prayer in front of the school building',
+  ),
+  campusSeated: photo(
+    'campus-seated',
+    [1448, 900],
+    1448,
+    1086,
+    'Students seated on the ground in rows while a teacher leads the morning assembly',
+  ),
+  campusCourtyard: photo(
+    'campus-courtyard',
+    [1537, 900],
+    1537,
+    1023,
+    'The two-storey school building and its open playground under a blue sky',
+  ),
+  campusEntrance: photo(
+    'campus-entrance',
+    [1672, 900],
+    1672,
+    941,
+    'The school gate with the national flag, under the school name board',
+  ),
+  campusMorning: photo(
+    'campus-morning',
+    [1672, 900],
+    1672,
+    941,
+    'Students with school bags lined up for assembly in front of the teachers',
+  ),
   assembly: photo(
     'assembly',
     [1600, 800],

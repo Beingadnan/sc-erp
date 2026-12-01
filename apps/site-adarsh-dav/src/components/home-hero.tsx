@@ -1,41 +1,96 @@
-import Link from 'next/link';
-import { ADMISSION_CLASSES, PEOPLE, PHOTOS, SCHOOL, STATS } from '@/content';
+'use client';
 
-const classrooms = STATS.find((s) => s.label === 'Classrooms')?.value ?? '25';
+import { useEffect, useState } from 'react';
+import { ADMISSION_CLASSES, PEOPLE, PHOTOS, SCHOOL, type Photo } from '@/content';
 
-function GoIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden>
-      <path d="M7 17 17 7M9 7h8v8" />
-    </svg>
-  );
-}
+const tel = (p: string) => `tel:${p.replace(/\s/g, '')}`;
+
+const SLIDES: Array<{ photo: Photo; caption: string; focus: string }> = [
+  {
+    photo: PHOTOS.campusAssembly,
+    caption: 'Morning prayer on the school ground',
+    focus: '50% 40%',
+  },
+  {
+    photo: PHOTOS.campusCourtyard,
+    caption: 'The school building and playground',
+    focus: '60% 45%',
+  },
+  { photo: PHOTOS.campusEntrance, caption: 'The school gate on Block Road', focus: '50% 35%' },
+  { photo: PHOTOS.campusSeated, caption: 'Assembly, led by our teachers', focus: '45% 55%' },
+];
+
+/** Seconds each photo stays on screen. */
+const HOLD = 7;
 
 /**
- * Home hero (after MotionSites "Find Your Stay"): a sky band over cream, the motto in three
- * lines on the left with the class picker as a search pill and a facts box, and a fan of three
- * tilted cards on the right that lead to Admissions, Campus and About. No script needed.
+ * Home hero: the school's own photos fill the screen, slowly drifting (Ken Burns) and
+ * cross-fading. Each photo's progress bar is a CSS animation; when it ends the next photo
+ * shows, so pausing simply pauses the animation. Reduced motion starts paused. Without
+ * JavaScript the first photo, the motto and the class picker (a plain GET form) all work.
  */
 export function HomeHero() {
-  return (
-    <section className="fy" aria-labelledby="hero-h">
-      <div className="container fy-grid">
-        <div className="fy-text">
-          <h1 id="hero-h" className="fy-h">
-            <span className="fy-l1">A school of</span>
-            <span className="fy-l2">Love, Truth &amp; Joy</span>
-            <span className="fy-l1">in Bishnugarh.</span>
-          </h1>
-          <p className="fy-p">CBSE, from LKG to Class X. Admissions open up to Class IX.</p>
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [ready, setReady] = useState(false);
 
-          {/* Works without JavaScript: a plain GET to the admissions page with the class chosen. */}
-          <form className="fy-pick" action="/admissions" method="get">
-            <span className="fy-go" aria-hidden>
-              <svg viewBox="0 0 24 24">
-                <path d="M3 10 12 5l9 5-9 5-9-5Z" />
-                <path d="M7 12v4c0 1 2.2 2.5 5 2.5s5-1.5 5-2.5v-4" />
-              </svg>
+  useEffect(() => {
+    setReady(true);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setPaused(true);
+    const onVis = () => {
+      if (document.hidden) setPaused(true);
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
+
+  const next = () => setI((n) => (n + 1) % SLIDES.length);
+
+  return (
+    <section
+      className={`ch${ready ? ' js' : ''}${paused ? ' is-paused' : ''}`}
+      aria-labelledby="hero-h"
+      style={{ ['--hold' as string]: `${HOLD}s` }}
+    >
+      <div className="ch-media" aria-hidden>
+        {SLIDES.map((s, n) => {
+          const big = Math.max(...s.photo.widths);
+          return (
+            <img
+              key={s.photo.src}
+              className="ch-img"
+              data-on={n === i || undefined}
+              src={`${s.photo.src}-${big}.webp`}
+              srcSet={s.photo.widths.map((w) => `${s.photo.src}-${w}.webp ${w}w`).join(', ')}
+              sizes="100vw"
+              width={s.photo.w}
+              height={s.photo.h}
+              alt=""
+              style={{ objectPosition: s.focus }}
+              loading={n === 0 ? 'eager' : 'lazy'}
+              fetchPriority={n === 0 ? 'high' : undefined}
+              decoding="async"
+            />
+          );
+        })}
+      </div>
+
+      <div className="container ch-grid">
+        <div className="ch-copy">
+          <h1 id="hero-h" className="ch-h">
+            <span className="ch-line">
+              <span>Love,</span>
+            </span>{' '}
+            <span className="ch-line">
+              <span>Truth</span>
+            </span>{' '}
+            <span className="ch-line">
+              <span>&amp; Joy.</span>
             </span>
+          </h1>
+          <p className="ch-p">A CBSE school in Chedra, Bishnugarh, from LKG to Class&nbsp;X.</p>
+
+          <form className="ch-pick" action="/admissions" method="get">
             <label htmlFor="pick-class" className="visually-hidden">
               Class you are looking for
             </label>
@@ -47,68 +102,80 @@ export function HomeHero() {
                 <option key={c}>{c}</option>
               ))}
             </select>
-            <button type="submit" className="fy-submit">
+            <button type="submit" className="btn btn-accent">
               Enquire
             </button>
           </form>
-
-          <dl className="fy-stats">
-            <div>
-              <dt>CBSE affiliation</dt>
-              <dd className="num">{SCHOOL.affiliationNo}</dd>
-            </div>
-            <div>
-              <dt>Teachers</dt>
-              <dd className="num">{PEOPLE.staff.total}</dd>
-            </div>
-            <div>
-              <dt>Classrooms</dt>
-              <dd className="num">{classrooms}</dd>
-            </div>
-          </dl>
+          <a className="ch-call" href={tel(SCHOOL.phones[0]!)}>
+            Or call the office on {SCHOOL.phones[0]}
+          </a>
         </div>
 
-        <ul className="fy-fan">
-          <li className="fy-card fy-card-1">
-            <h2 className="fy-card-h">Admissions open</h2>
-            <p>LKG to Class IX</p>
-            <p>Forms at the school office</p>
-            <Link className="fy-arrow" href="/admissions" aria-label="How to apply">
-              <GoIcon />
-            </Link>
-          </li>
-          <li className="fy-card fy-card-2">
-            <h2 className="fy-card-h">Our campus</h2>
-            <p>12,342 m² on Block Road</p>
-            <p>Library and 3 labs</p>
-            <Link className="fy-arrow" href="/campus" aria-label="Walk the campus">
-              <GoIcon />
-            </Link>
-            <img
-              className="fy-card-img"
-              src={`${PHOTOS.library.src}-800.webp`}
-              alt=""
-              width={800}
-              height={533}
-            />
-          </li>
-          <li className="fy-card fy-card-3">
-            <h2 className="fy-card-h">Our school</h2>
-            <p>{SCHOOL.motto}</p>
-            <p>Rooted in Vedic heritage</p>
-            <Link className="fy-arrow" href="/about" aria-label="About the school">
-              <GoIcon />
-            </Link>
-            <img
-              className="fy-card-img"
-              src={`${PHOTOS.building.src}-800.webp`}
-              alt="The school building on Block Road"
-              width={800}
-              height={533}
-              fetchPriority="high"
-            />
-          </li>
-        </ul>
+        <div className="ch-side">
+          <p className="ch-cap" aria-live="polite">
+            {SLIDES[i]!.caption}
+          </p>
+          <div className="ch-controls">
+            <ol className="ch-bars">
+              {SLIDES.map((s, n) => (
+                <li key={s.photo.src}>
+                  <button
+                    type="button"
+                    aria-label={`Photo ${n + 1} of ${SLIDES.length}: ${s.caption}`}
+                    aria-current={n === i || undefined}
+                    onClick={() => setI(n)}
+                  >
+                    <span
+                      className="ch-fill"
+                      data-state={n < i ? 'done' : n === i ? 'run' : undefined}
+                      onAnimationEnd={n === i && !paused ? next : undefined}
+                    />
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <button
+              type="button"
+              className="ch-pause"
+              aria-pressed={paused}
+              onClick={() => setPaused((p) => !p)}
+            >
+              <span className="visually-hidden">
+                {paused ? 'Play the photos' : 'Pause the photos'}
+              </span>
+              <svg viewBox="0 0 24 24" aria-hidden>
+                {paused ? (
+                  <path d="M8 5v14l11-7z" />
+                ) : (
+                  <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
+                )}
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="container">
+        <dl className="ch-facts">
+          <div>
+            <dt>CBSE affiliation</dt>
+            <dd className="num">{SCHOOL.affiliationNo}</dd>
+          </div>
+          <div>
+            <dt>Classes</dt>
+            <dd>LKG to X</dd>
+          </div>
+          <div>
+            <dt>Teachers</dt>
+            <dd className="num">{PEOPLE.staff.total}</dd>
+          </div>
+          <div>
+            <dt>Campus</dt>
+            <dd className="num">
+              12,342<small> m²</small>
+            </dd>
+          </div>
+        </dl>
       </div>
     </section>
   );

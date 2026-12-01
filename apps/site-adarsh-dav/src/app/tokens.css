@@ -62,6 +62,7 @@
   --color-focus-on-dark: oklch(86% 0.15 85);
   --color-shade: oklch(18% 0.03 252 / 0.72);
   --color-shade-soft: oklch(18% 0.03 252 / 0.4);
+  --color-shade-faint: oklch(18% 0.03 252 / 0.2);
   --color-glass: oklch(26% 0.05 245 / 0.55);
   --color-glass-edge: oklch(97% 0.01 85 / 0.22);
   --color-glass-hover: oklch(97% 0.01 85 / 0.12);
