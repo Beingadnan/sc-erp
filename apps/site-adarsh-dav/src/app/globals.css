@@ -706,92 +706,11 @@ h3 {
   gap: var(--space-2xl);
   align-items: start;
 }
-.band > .sec-h + .two-col {
-  margin-top: var(--space-xl);
-}
-.vm {
-  padding: var(--space-xl);
-  border-radius: var(--radius-card);
-  background: var(--color-paper-2);
-}
-.vm h3 {
-  font-size: var(--text-xl);
-  margin-bottom: var(--space-sm);
-}
-.vm p {
-  font-size: var(--text-lg);
-  line-height: 1.5;
-}
-.leaders {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-2xl);
-  margin-top: var(--space-xl);
-}
-.leader {
-  display: grid;
-  grid-template-columns: 140px minmax(0, 1fr);
-  gap: var(--space-lg);
-  align-items: start;
-}
-.leader-photo {
-  width: 100%;
-  border-radius: var(--radius-card);
-}
-.leader h3 {
-  font-size: var(--text-xl);
-}
-.leader-role {
-  margin: var(--space-2xs) 0 var(--space-md);
-  color: var(--color-on-navy-2);
-}
-.leader p + p {
-  margin-top: var(--space-sm);
-}
 .wide-photo {
   width: 100%;
   border-radius: var(--radius-photo);
   aspect-ratio: 1066 / 480;
   object-fit: cover;
-}
-.people {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-  gap: var(--space-lg) var(--gap-columns);
-  margin: var(--space-xl) 0 0;
-  padding: 0;
-  list-style: none;
-}
-.people li {
-  display: flex;
-  gap: var(--space-md);
-  align-items: center;
-}
-.people img,
-.initials {
-  flex: none;
-  width: 72px;
-  height: 72px;
-  border-radius: var(--radius-pill);
-  object-fit: cover;
-}
-.initials {
-  display: grid;
-  place-items: center;
-  background: var(--color-accent);
-  color: var(--color-accent-ink);
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: var(--text-lg);
-}
-.people p {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.people p span {
-  color: var(--color-muted);
-  font-size: var(--text-sm);
 }
 .rules {
   margin: var(--space-lg) 0 0;
@@ -1124,6 +1043,214 @@ h3 {
   background: color-mix(in oklab, var(--color-on-navy) 12%, transparent);
 }
 
+/* ------------------------------------------------------------------ about: people stage (after "Talent Collective") */
+.stage {
+  background: var(--color-navy);
+  color: var(--color-white-ink);
+}
+.stage :focus-visible {
+  outline-color: var(--color-focus-on-dark);
+}
+.stage-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.9fr) minmax(0, 0.95fr);
+  grid-template-areas:
+    'head frame words'
+    'faces frame words'
+    'bar bar bar';
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  column-gap: var(--space-xl);
+  min-height: max(600px, calc(100svh - var(--header-h)));
+  padding-block: var(--space-2xl) var(--space-lg);
+}
+.stage-h {
+  grid-area: head;
+  font-size: clamp(3rem, 5.4vw, 5.25rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+}
+.stage-frame {
+  grid-area: frame;
+  position: relative;
+  align-self: end;
+  width: min(100%, 360px);
+  aspect-ratio: 304 / 340;
+  justify-self: center;
+  border-radius: var(--radius-photo) var(--radius-photo) 0 0;
+  overflow: hidden;
+  background: var(--color-navy-2);
+}
+.stage-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition:
+    opacity var(--dur-long) var(--ease-out),
+    transform var(--dur-long) var(--ease-out);
+}
+.stage-img:first-child {
+  z-index: 1;
+}
+.js .stage-img:first-child {
+  z-index: auto;
+}
+.js .stage-img[data-off] {
+  opacity: 0;
+  transform: translateY(12px);
+}
+.stage-initials {
+  display: grid;
+  place-items: center;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 6rem;
+  letter-spacing: -0.04em;
+}
+.stage-words {
+  grid-area: words;
+  min-height: 12rem;
+}
+.stage-words p {
+  font-size: var(--text-lg);
+  line-height: 1.5;
+  color: var(--color-on-navy-2);
+}
+.stage-words p:first-child {
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 1.9vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--color-white-ink);
+}
+.stage-words p + p {
+  margin-top: var(--space-md);
+}
+.stage-faces {
+  grid-area: faces;
+  align-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin: 0 0 var(--space-lg);
+  padding: 0;
+  list-style: none;
+}
+.stage-faces button {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--color-navy-2);
+  color: var(--color-white-ink);
+  overflow: hidden;
+  cursor: pointer;
+  opacity: 0.72;
+  transition:
+    opacity var(--dur-micro) var(--ease-out),
+    transform var(--dur-short) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out);
+}
+.stage-faces button:hover {
+  opacity: 1;
+  transform: translateY(-2px);
+}
+.stage-faces button[aria-pressed='true'] {
+  opacity: 1;
+  border-color: var(--color-accent);
+  transform: translateY(-6px);
+}
+.stage-faces img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.stage-faces span {
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+.stage-bar {
+  grid-area: bar;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-md);
+  margin: 0;
+  padding-top: var(--space-md);
+  border-top: var(--rule-hair) solid var(--color-glass-edge);
+}
+.stage-bar dd {
+  margin: 0;
+  color: var(--color-on-navy-2);
+}
+.stage-bar .stage-name {
+  font-weight: 600;
+  color: var(--color-white-ink);
+}
+.stage-bar div:last-child {
+  text-align: right;
+}
+.stage-bar a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: calc(var(--space-sm) * -1);
+  color: var(--color-white-ink);
+  font-weight: 600;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 2px;
+}
+.stage-bar a:hover {
+  color: var(--color-accent);
+}
+.believe {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-2xl);
+  align-items: center;
+}
+.believe-photo {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: var(--radius-photo);
+}
+.believe-lead {
+  margin-top: var(--space-md);
+  font-size: var(--text-lead);
+  color: var(--color-ink-2);
+  max-width: 40ch;
+}
+.believe-dl {
+  margin: var(--space-xl) 0 0;
+}
+.believe-dl div {
+  padding-block: var(--space-lg);
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+.believe-dl dt {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-xl);
+  letter-spacing: -0.02em;
+}
+.believe-dl dd {
+  margin: var(--space-xs) 0 0;
+  font-size: var(--text-lg);
+  line-height: 1.5;
+  color: var(--color-ink-2);
+}
+.staff-numbers {
+  margin-top: var(--space-xl);
+}
+
 /* ------------------------------------------------------------------ admissions page and form */
 .admissions {
   display: grid;
@@ -1441,6 +1568,32 @@ h3 {
 }
 
 @media (max-width: 62rem) {
+  .stage-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'head head'
+      'frame words'
+      'faces faces'
+      'bar bar';
+    grid-template-rows: none;
+    row-gap: var(--space-xl);
+    min-height: 0;
+  }
+  .stage-faces {
+    margin: 0;
+  }
+  .stage-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stage-bar div:last-child {
+    text-align: left;
+  }
+  .believe {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .believe-photo {
+    aspect-ratio: 3 / 2;
+  }
   .tour-grid,
   .see {
     grid-template-columns: minmax(0, 1fr);
@@ -1513,7 +1666,6 @@ h3 {
   .admit,
   .visit,
   .two-col,
-  .leaders,
   .admissions,
   .page-head.with-photo {
     grid-template-columns: minmax(0, 1fr);
@@ -1562,10 +1714,6 @@ h3 {
   .principal-photo {
     width: 180px;
   }
-  .leader {
-    grid-template-columns: 96px minmax(0, 1fr);
-    gap: var(--space-md);
-  }
   .phone-bar {
     position: fixed;
     inset: auto 0 0;
@@ -1583,6 +1731,32 @@ h3 {
 }
 
 @media (max-width: 40rem) {
+  .stage-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'head' 'frame' 'faces' 'words' 'bar';
+    grid-template-rows: none;
+    row-gap: var(--space-lg);
+    padding-top: var(--space-xl);
+  }
+  .stage-frame {
+    width: min(78%, 300px);
+    justify-self: start;
+    border-radius: var(--radius-photo);
+  }
+  .stage-words {
+    min-height: 0;
+  }
+  .stage-faces button {
+    width: 52px;
+    height: 52px;
+  }
+  .stage-bar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2xs);
+  }
+  .stage-bar a {
+    margin-top: 0;
+  }
   .places,
   .ftr-grid {
     grid-template-columns: minmax(0, 1fr);
