@@ -69,6 +69,7 @@ export default function ChildPage() {
               {child.className} {child.sectionName} · {child.admissionNumber} · {child.campusName}
             </p>
           )}
+          {child && <SchoolBus id={id} />}
         </div>
       )}
       <div
@@ -652,6 +653,51 @@ function Results({ id }: { id: string }) {
           )}
         </section>
       ))}
+    </div>
+  );
+}
+
+interface BusPlace {
+  route: string;
+  stop: string;
+  pickupAt: string | null;
+  dropAt: string | null;
+  direction: 'both' | 'pickup' | 'drop';
+  vehicleNumber: string | null;
+  driverName: string | null;
+  driverPhone: string | null;
+  attendantName: string | null;
+  attendantPhone: string | null;
+}
+
+/** The child's bus, stop and times, with who to call. Shows nothing if they don't ride. */
+function SchoolBus({ id }: { id: string }) {
+  const t = useApi<{ current: BusPlace | null }>(`/family/children/${id}/transport`);
+  const c = t.data?.current;
+  if (!c) return null;
+  return (
+    <div className="mt-3 rounded-xl border border-slate-200 bg-white p-3 text-sm">
+      <p className="font-medium">
+        School bus: {c.route}
+        {c.vehicleNumber ? ` (${c.vehicleNumber})` : ''}
+      </p>
+      <p className="text-slate-600">
+        {c.stop}
+        {c.direction !== 'drop' && c.pickupAt ? `, pick-up ${c.pickupAt}` : ''}
+        {c.direction !== 'pickup' && c.dropAt ? `, drop ${c.dropAt}` : ''}
+      </p>
+      <p className="mt-1 flex flex-wrap gap-x-4">
+        {c.driverPhone && (
+          <a className="text-brand-700" href={`tel:${c.driverPhone}`}>
+            Call driver{c.driverName ? ` ${c.driverName}` : ''}
+          </a>
+        )}
+        {c.attendantPhone && (
+          <a className="text-brand-700" href={`tel:${c.attendantPhone}`}>
+            Call attendant{c.attendantName ? ` ${c.attendantName}` : ''}
+          </a>
+        )}
+      </p>
     </div>
   );
 }

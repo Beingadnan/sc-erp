@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import {
   Banknote,
+  Bus,
   CalendarCheck,
   DoorOpen,
   ClipboardList,
@@ -260,6 +261,16 @@ export const MODULES: NavModule[] = [
         permission: 'payroll.manage',
         setup: true,
       },
+    ],
+  },
+  {
+    key: 'transport',
+    label: 'Transport',
+    icon: Bus,
+    group: 'school',
+    pages: [
+      { href: '/transport', label: 'Vehicles', permission: 'transport.manage' },
+      { href: '/transport/routes', label: 'Routes & students', permission: 'transport.manage' },
     ],
   },
   {

@@ -123,6 +123,8 @@ import { TimetableGenController } from './classroom/timetable-gen.controller.js'
 import { TimetableGenService } from './classroom/timetable-gen.service.js';
 import { ClassworkController } from './classroom/classwork.controller.js';
 import { ClassworkService } from './classroom/classwork.service.js';
+import { TransportController } from './transport/transport.controller.js';
+import { TransportService } from './transport/transport.service.js';
 import { StaffAttendanceService } from './staff/staff-attendance.service.js';
 import { StaffLeaveService } from './staff/staff-leave.service.js';
 import { StaffTasksService } from './staff/staff-tasks.service.js';
@@ -198,6 +200,7 @@ export class AppModule implements NestModule {
         CrmController,
         TimetableGenController,
         ClassworkController,
+        TransportController,
         SchoolDocumentsController,
         PublicVerifyController,
         ExamsController,
@@ -269,6 +272,7 @@ export class AppModule implements NestModule {
         CrmService,
         TimetableGenService,
         ClassworkService,
+        TransportService,
         StaffLeaveService,
         StaffTasksService,
         SchoolDocumentsService,

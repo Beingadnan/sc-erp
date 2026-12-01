@@ -32,3 +32,4 @@ export * from './expenses.js';
 export * from './payroll.js';
 export * from './front-office.js';
 export * from './classwork.js';
+export * from './transport.js';
