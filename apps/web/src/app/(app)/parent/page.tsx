@@ -27,6 +27,12 @@ export default function FamilyHome() {
           Namaste, {me.user.fullName.split(' ')[0]}
         </h1>
         <p className="text-sm text-slate-600">{home.data?.school}</p>
+        <Link
+          href="/parent/complaints"
+          className="mt-1 inline-block text-sm text-brand-700 underline"
+        >
+          Raise a complaint with the school
+        </Link>
       </div>
       {home.error && <Alert>{home.error.message}</Alert>}
 

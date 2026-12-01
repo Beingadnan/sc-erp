@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import {
   Banknote,
   CalendarCheck,
+  DoorOpen,
   ClipboardList,
   Wallet,
   Globe,
@@ -254,6 +255,22 @@ export const MODULES: NavModule[] = [
     ],
   },
   {
+    key: 'front-office',
+    label: 'Front office',
+    icon: DoorOpen,
+    group: 'school',
+    pages: [
+      { href: '/front-office', label: 'Visitors', permission: 'frontoffice.manage' },
+      { href: '/front-office/gate-passes', label: 'Gate passes', permission: 'frontoffice.manage' },
+      { href: '/front-office/calls', label: 'Calls & post', permission: 'frontoffice.manage' },
+      {
+        href: '/front-office/complaints',
+        label: 'Complaints',
+        permission: ['frontoffice.manage', 'complaints.manage'],
+      },
+    ],
+  },
+  {
     key: 'staff',
     label: 'Staff',
     icon: UserCheck,
@@ -264,6 +281,7 @@ export const MODULES: NavModule[] = [
       { href: '/staff/claims', label: 'Expense claims' },
       { href: '/staff/payslips', label: 'My payslips' },
       { href: '/staff/overtime', label: 'Overtime' },
+      { href: '/staff/complaints', label: 'Complaints to resolve' },
       { href: '/staff/attendance', label: 'Staff attendance', permission: 'staff.attendance' },
       { href: '/staff/leave', label: 'Staff leave', permission: 'staff.leave' },
     ],
@@ -315,7 +333,10 @@ export const MODULES: NavModule[] = [
     label: 'My children',
     icon: Heart,
     group: 'school',
-    pages: [{ href: '/parent', label: 'My children', permission: 'family.portal' }],
+    pages: [
+      { href: '/parent', label: 'My children', permission: 'family.portal' },
+      { href: '/parent/complaints', label: 'Complaints', permission: 'family.portal' },
+    ],
   },
   {
     key: 'settings',

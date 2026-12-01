@@ -276,4 +276,47 @@ export class NotifyService {
       recipients: MessageDispatcher.fromParents(rows, () => ({ from: day(l.from), to: day(l.to) })),
     });
   }
+
+  /** A student was taken home early on a gate pass. */
+  async gatePass(
+    tx: Transaction,
+    ctx: Ctx,
+    g: { studentId: string; pickedBy: string; relation: string; time: string },
+  ) {
+    const rows = await this.parents(
+      tx,
+      sql`st.id = ${g.studentId} and ${MessageDispatcher.current}`,
+    );
+    return this.send(tx, ctx, 'student.gate_pass', {
+      campusId: null,
+      title: 'Left school early',
+      body: '{student_name} left school at {time} with {picked_by} ({relation}). — {school_name}',
+      link: '/parent',
+      audience: { kind: 'students', studentIds: [g.studentId] },
+      recipients: MessageDispatcher.fromParents(rows, () => ({
+        time: g.time,
+        picked_by: g.pickedBy,
+        relation: g.relation,
+      })),
+    });
+  }
+
+  /** A complaint a parent raised was resolved. Sent to that parent only. */
+  async complaintResolved(
+    tx: Transaction,
+    ctx: Ctx,
+    c: { number: number; userId: string; studentId: string },
+  ) {
+    const rows = (
+      await this.parents(tx, sql`st.id = ${c.studentId} and ${MessageDispatcher.current}`)
+    ).filter((r) => (r as { userId?: string | null }).userId === c.userId);
+    return this.send(tx, ctx, 'complaint.updated', {
+      campusId: null,
+      title: 'Complaint resolved',
+      body: `Your complaint no. ${c.number} about {student_name} is resolved. See the details in the app. — {school_name}`,
+      link: '/parent/complaints',
+      audience: { kind: 'students', studentIds: [c.studentId] },
+      recipients: MessageDispatcher.fromParents(rows, () => ({})),
+    });
+  }
 }

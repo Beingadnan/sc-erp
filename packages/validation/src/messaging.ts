@@ -116,6 +116,18 @@ export const RULE_EVENTS = {
     enabled: true,
     channels: ['in_app'],
   },
+  'student.gate_pass': {
+    label: 'Student left early (gate pass)',
+    to: 'Parents of the student',
+    enabled: true,
+    channels: ['in_app', 'sms'],
+  },
+  'complaint.updated': {
+    label: 'Complaint resolved',
+    to: 'The parent who raised it',
+    enabled: true,
+    channels: ['in_app'],
+  },
 } as const satisfies Record<
   string,
   { label: string; to: string; enabled: boolean; channels: readonly Channel[] }

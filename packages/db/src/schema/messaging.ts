@@ -189,7 +189,8 @@ export const notificationRules = pgTable(
     check(
       'notification_rules_event_chk',
       sql`${t.event} in ('attendance.absent', 'fees.payment_received', 'fees.cheque_bounced',
-        'notice.published', 'homework.given', 'exam.results_published', 'leave.decided')`,
+        'notice.published', 'homework.given', 'exam.results_published', 'leave.decided',
+        'student.gate_pass', 'complaint.updated')`,
     ),
     check('notification_rules_channels_chk', channelList(t.channels)),
   ],

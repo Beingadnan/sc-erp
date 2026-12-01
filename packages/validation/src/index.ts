@@ -21,3 +21,4 @@ export * from './documents.js';
 export * from './staff-hr.js';
 export * from './expenses.js';
 export * from './payroll.js';
+export * from './front-office.js';
