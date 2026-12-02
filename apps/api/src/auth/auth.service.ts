@@ -59,6 +59,9 @@ export class AuthService {
 
   async registerSchool(input: RegisterSchoolInput, client: ClientInfo): Promise<NewSession> {
     this.limiter.consume(`register:${client.ip}`, 5, 60 * MINUTE);
+    // A single-school install only ever registers its own school (once; the slug is unique).
+    if (this.config.SCHOOL_SLUG && input.slug !== this.config.SCHOOL_SLUG)
+      throw new AppError('FORBIDDEN', 'This system is for one school only');
     const passwordHash = await this.passwords.hash(input.password);
     const verifyToken = randomToken();
 

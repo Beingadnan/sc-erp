@@ -47,6 +47,17 @@ export const apiEnvSchema = z
     TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
     API_PORT: z.coerce.number().int().min(1).max(65535).default(4000),
     /**
+     * Run for one school only: registering is allowed just for this school address (slug),
+     * once. Unset = any school may register (the multi-school setup).
+     */
+    SCHOOL_SLUG: z.preprocess(
+      (v) => (v === '' ? undefined : v),
+      z
+        .string()
+        .regex(/^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])?$/)
+        .optional(),
+    ),
+    /**
      * Where uploaded documents are kept. "vercel-blob" needs a PRIVATE Vercel Blob store
      * (create it in the Mumbai region, bom1) and its BLOB_READ_WRITE_TOKEN. "local" keeps
      * files on this machine's disk (development only). Defaults to vercel-blob when a token

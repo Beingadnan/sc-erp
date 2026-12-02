@@ -45,6 +45,22 @@ adds `BLOB_READ_WRITE_TOKEN` (documents need it in production).
 `src/proxy.ts` forwards `/api/*` to `API_URL` with the visitor's IP and the shared secret, so
 cookies stay first-party and rate limits see real visitors.
 
+## Single-school install (Adarsh D.A.V.)
+
+The web project serves both the school's public website (`/`, `/about`, `/academics`,
+`/admissions`, `/campus`, `/contact`, `/disclosure`) and the ERP (`/login` and everything after
+it). There is no separate website project.
+
+| Project | Variable                  | Value                                                |
+| ------- | ------------------------- | ---------------------------------------------------- |
+| API     | `SCHOOL_SLUG`             | `adarsh-dav`                                         |
+| Web     | `NEXT_PUBLIC_SCHOOL_SLUG` | `adarsh-dav`                                         |
+| Web     | `NEXT_PUBLIC_APP_NAME`    | `Adarsh D.A.V. Public School`                        |
+| Web     | `NEXT_PUBLIC_SITE_URL`    | the site's address, e.g. `https://www.adarshdav.com` |
+
+With `SCHOOL_SLUG` set, `/register` creates only that school, once; any other school address is
+refused. Register the school once after the first deploy, then sign in at `/login`.
+
 ## Before going live
 
 - Never seed demo data into the production database: the demo passwords are public.
