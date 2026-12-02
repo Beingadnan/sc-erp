@@ -29,3 +29,6 @@ tmpstage/
 # Vercel env files with secrets (never commit)
 vercel-env-*.txt
 dump.rdb
+
+# Working screenshots
+Claude outputs/
